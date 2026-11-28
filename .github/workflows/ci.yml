@@ -76,7 +76,7 @@ jobs:
   # Free alternative to Azure. Runs only after these exist in Settings → Secrets and variables → Actions
   # (all values are on MonsterASP → Websites → your site → Deploy → WebDeploy):
   #   Variables: MONSTERASP_WEBSITE_NAME   (the site name, e.g. site12345)
-  #   Secrets:   MONSTERASP_SERVER         (server computer name, e.g. site12345.siteasp.net)
+  #   Secrets:   MONSTERASP_SERVER         (WebDeploy URL with port, e.g. https://site12345.siteasp.net:8172)
   #              MONSTERASP_USERNAME / MONSTERASP_PASSWORD   (WebDeploy login)
   #              PRODUCTION_APPSETTINGS    (optional: full appsettings.Production.json with the
   #                                         connection string, SeedAdmin, SMTP, Twilio, Google keys)
