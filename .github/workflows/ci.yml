@@ -98,15 +98,34 @@ jobs:
       - name: Publish
         run: dotnet publish MediCare.Web/MediCare.Web.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
 
+      # Either PRODUCTION_APPSETTINGS (a full JSON file) or, simpler, the separate values:
+      #   Variables: MONSTERASP_DB (database name, e.g. db12345), SEED_ADMIN_EMAIL (default admin@medicare.com)
+      #   Secrets:   MONSTERASP_DB_PASSWORD, SEED_ADMIN_PASSWORD
       - name: Add production settings
         shell: pwsh
         env:
           PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
+          DB_NAME: ${{ vars.MONSTERASP_DB }}
+          DB_PASSWORD: ${{ secrets.MONSTERASP_DB_PASSWORD }}
+          ADMIN_EMAIL: ${{ vars.SEED_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
         run: |
+          $target = 'publish/appsettings.Production.json'
           if ($env:PRODUCTION_APPSETTINGS) {
-            Set-Content -Path publish/appsettings.Production.json -Value $env:PRODUCTION_APPSETTINGS -Encoding utf8
+            Set-Content -Path $target -Value $env:PRODUCTION_APPSETTINGS -Encoding utf8
+          } elseif ($env:DB_NAME -and $env:DB_PASSWORD) {
+            $settings = [ordered]@{
+              ConnectionStrings = @{
+                DefaultConnection = "Server=$($env:DB_NAME).databaseasp.net; Database=$($env:DB_NAME); User Id=$($env:DB_NAME); Password=$($env:DB_PASSWORD); Encrypt=False; MultipleActiveResultSets=True;"
+              }
+            }
+            if ($env:ADMIN_PASSWORD) {
+              $email = if ($env:ADMIN_EMAIL) { $env:ADMIN_EMAIL } else { 'admin@medicare.com' }
+              $settings.SeedAdmin = @{ Email = $email; Password = $env:ADMIN_PASSWORD }
+            }
+            $settings | ConvertTo-Json -Depth 5 | Set-Content -Path $target -Encoding utf8
           } else {
-            Write-Host "PRODUCTION_APPSETTINGS not set; keeping the settings already on the server."
+            Write-Host "No production settings given; keeping the settings already on the server."
           }
 
       - name: Deploy
