@@ -107,11 +107,15 @@ jobs:
       #   Email (password reset codes), variable EMAIL_FROM plus one of:
       #     secret GMAIL_APP_PASSWORD (Gmail SMTP; EMAIL_FROM is the Gmail address)
       #     secret BREVO_API_KEY      (Brevo HTTPS API; EMAIL_FROM is a sender verified in Brevo)
+      #   Google sign-in: secrets GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (OAuth client with redirect URI
+      #     https://<site>/signin-google)
       - name: Add production settings
         shell: pwsh
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
           DB_NAME: ${{ vars.MONSTERASP_DB }}
@@ -143,6 +147,9 @@ jobs:
                 Host = 'smtp.gmail.com'; Port = 587; EnableSsl = $true
                 UserName = $env:EMAIL_FROM; Password = ($env:GMAIL_APP_PASSWORD -replace '\s', ''); From = $env:EMAIL_FROM
               }
+            }
+            if ($env:GOOGLE_CLIENT_ID -and $env:GOOGLE_CLIENT_SECRET) {
+              $settings.Authentication = @{ Google = @{ ClientId = $env:GOOGLE_CLIENT_ID; ClientSecret = $env:GOOGLE_CLIENT_SECRET } }
             }
             $settings | ConvertTo-Json -Depth 5 | Set-Content -Path $target -Encoding utf8
           } else {
