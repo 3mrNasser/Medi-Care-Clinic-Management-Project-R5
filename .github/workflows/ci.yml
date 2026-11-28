@@ -72,3 +72,50 @@ jobs:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: publish
+
+  # Free alternative to Azure. Runs only after these exist in Settings → Secrets and variables → Actions
+  # (all values are on MonsterASP → Websites → your site → Deploy → WebDeploy):
+  #   Variables: MONSTERASP_WEBSITE_NAME   (the site name, e.g. site12345)
+  #   Secrets:   MONSTERASP_SERVER         (server computer name, e.g. site12345.siteasp.net)
+  #              MONSTERASP_USERNAME / MONSTERASP_PASSWORD   (WebDeploy login)
+  #              PRODUCTION_APPSETTINGS    (optional: full appsettings.Production.json with the
+  #                                         connection string, SeedAdmin, SMTP, Twilio, Google keys)
+  deploy-monsterasp:
+    name: Deploy to MonsterASP.NET
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.MONSTERASP_WEBSITE_NAME != ''
+    runs-on: windows-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Self-contained, so it runs even if the host has no .NET 10 runtime installed.
+      - name: Publish
+        run: dotnet publish MediCare.Web/MediCare.Web.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
+
+      - name: Add production settings
+        shell: pwsh
+        env:
+          PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
+        run: |
+          if ($env:PRODUCTION_APPSETTINGS) {
+            Set-Content -Path publish/appsettings.Production.json -Value $env:PRODUCTION_APPSETTINGS -Encoding utf8
+          } else {
+            Write-Host "PRODUCTION_APPSETTINGS not set; keeping the settings already on the server."
+          }
+
+      - name: Deploy
+        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
+        with:
+          website-name: ${{ vars.MONSTERASP_WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.MONSTERASP_SERVER }}
+          server-username: ${{ secrets.MONSTERASP_USERNAME }}
+          server-password: ${{ secrets.MONSTERASP_PASSWORD }}
+          source-path: '\publish\'
+          # Keep uploaded medical documents between deployments.
+          skip-directory-paths: 'App_Data'
