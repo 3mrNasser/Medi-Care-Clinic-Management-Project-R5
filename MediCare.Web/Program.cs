@@ -114,6 +114,12 @@ else if (app.Environment.IsProduction() || app.Environment.IsStaging())
 
     await ProductionSeeder.SeedAsync(scope.ServiceProvider,
         builder.Configuration["SeedAdmin:Email"], builder.Configuration["SeedAdmin:Password"]);
+
+    // Optional showcase data (sample doctors, specializations, a test patient). The demo accounts use
+    // Seed:DemoPassword, falling back to the SeedAdmin password.
+    if (builder.Configuration.GetValue("Seed:DemoData", false))
+        await ProductionSeeder.SeedDemoDataAsync(scope.ServiceProvider,
+            builder.Configuration["Seed:DemoPassword"] ?? builder.Configuration["SeedAdmin:Password"] ?? "");
 }
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

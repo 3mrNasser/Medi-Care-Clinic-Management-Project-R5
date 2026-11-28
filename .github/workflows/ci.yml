@@ -100,7 +100,9 @@ jobs:
         run: dotnet publish MediCare.Web/MediCare.Web.csproj --configuration Release --output publish
 
       # Either PRODUCTION_APPSETTINGS (a full JSON file) or, simpler, the separate values:
-      #   Variables: MONSTERASP_DB (database name, e.g. db12345), SEED_ADMIN_EMAIL (default admin@medicare.com)
+      #   Variables: MONSTERASP_DB (database name, e.g. db12345), SEED_ADMIN_EMAIL (default admin@medicare.com),
+      #              SEED_DEMO_DATA ('true' adds sample doctors/specializations/test patient; their
+      #              password is the SEED_ADMIN_PASSWORD)
       #   Secrets:   MONSTERASP_DB_PASSWORD, SEED_ADMIN_PASSWORD
       - name: Add production settings
         shell: pwsh
@@ -110,6 +112,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.MONSTERASP_DB_PASSWORD }}
           ADMIN_EMAIL: ${{ vars.SEED_ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+          DEMO_DATA: ${{ vars.SEED_DEMO_DATA }}
         run: |
           $target = 'publish/appsettings.Production.json'
           if ($env:PRODUCTION_APPSETTINGS) {
@@ -123,6 +126,9 @@ jobs:
             if ($env:ADMIN_PASSWORD) {
               $email = if ($env:ADMIN_EMAIL) { $env:ADMIN_EMAIL } else { 'admin@medicare.com' }
               $settings.SeedAdmin = @{ Email = $email; Password = $env:ADMIN_PASSWORD }
+            }
+            if ($env:DEMO_DATA -eq 'true') {
+              $settings.Seed = @{ DemoData = $true }
             }
             $settings | ConvertTo-Json -Depth 5 | Set-Content -Path $target -Encoding utf8
           } else {
