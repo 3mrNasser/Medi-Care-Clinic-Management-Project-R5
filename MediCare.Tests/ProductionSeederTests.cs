@@ -60,6 +60,35 @@ public class ProductionSeederTests : IDisposable
         Assert.True(await users.CheckPasswordAsync(admin, "secret123")); // password not overwritten
     }
 
+    [Fact]
+    public async Task Demo_data_uses_given_password_and_is_safe_to_rerun()
+    {
+        using (var scope = _provider.CreateScope())
+        {
+            await ProductionSeeder.SeedAsync(scope.ServiceProvider, null, null);
+            await ProductionSeeder.SeedDemoDataAsync(scope.ServiceProvider, "demo-pass-1");
+        }
+        using (var scope = _provider.CreateScope())
+            await ProductionSeeder.SeedDemoDataAsync(scope.ServiceProvider, "other-pass-2");
+
+        using var check = _provider.CreateScope();
+        var db = check.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var users = check.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+        Assert.Equal(4, await db.DoctorProfiles.CountAsync());
+        Assert.NotEmpty(db.Specializations);
+
+        var doctor = await users.FindByEmailAsync(IdentitySeeder.DoctorEmails[0]);
+        Assert.NotNull(doctor);
+        Assert.True(await users.IsInRoleAsync(doctor, "Doctor"));
+        Assert.True(await users.CheckPasswordAsync(doctor, "demo-pass-1"));
+        Assert.False(await users.CheckPasswordAsync(doctor, IdentitySeeder.DevPassword));
+
+        var patient = await users.FindByEmailAsync("patient.test@medicare.test");
+        Assert.True(await users.IsInRoleAsync(patient!, "Patient"));
+        Assert.Null(await users.FindByEmailAsync(IdentitySeeder.AdminEmail)); // no dev admin with a public password
+    }
+
     public void Dispose()
     {
         _provider.Dispose();

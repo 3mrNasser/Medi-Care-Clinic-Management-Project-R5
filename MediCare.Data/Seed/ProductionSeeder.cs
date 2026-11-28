@@ -1,3 +1,4 @@
+using MediCare.Data.Context;
 using MediCare.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +45,35 @@ public static class ProductionSeeder
 
         if (!await userManager.IsInRoleAsync(admin, "Admin"))
             Check(await userManager.AddToRoleAsync(admin, "Admin"));
+    }
+
+    /// <summary>
+    /// Optional demo data for a hosted showcase (setting <c>Seed:DemoData</c>): the default specializations,
+    /// the sample doctors and the test patient from <see cref="DbSeeder"/>. Unlike the development seeder,
+    /// their password is <paramref name="demoPassword"/> (a secret), never the public dev password, and no
+    /// extra admin is created. Safe to run on every start; existing passwords are never changed.
+    /// </summary>
+    public static async Task SeedDemoDataAsync(IServiceProvider services, string demoPassword)
+    {
+        if (string.IsNullOrWhiteSpace(demoPassword))
+            throw new InvalidOperationException("Demo data needs a password for the demo accounts.");
+
+        await DbSeeder.SeedAsync(services.GetRequiredService<ApplicationDbContext>());
+
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var accounts = IdentitySeeder.DoctorEmails.Select(e => (Email: e, Role: "Doctor"))
+            .Append(("patient.test@medicare.test", "Patient"));
+
+        foreach (var (email, role) in accounts)
+        {
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+                continue;
+            if (!await userManager.HasPasswordAsync(user))
+                Check(await userManager.AddPasswordAsync(user, demoPassword));
+            if (!await userManager.IsInRoleAsync(user, role))
+                Check(await userManager.AddToRoleAsync(user, role));
+        }
     }
 
     private static void Check(IdentityResult result)

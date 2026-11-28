@@ -14,7 +14,7 @@ public static class IdentitySeeder
     public const string DevPassword = "Dev123456";
     public const string AdminEmail = "admin@medicare.test";
 
-    private static readonly string[] DoctorEmails =
+    public static readonly string[] DoctorEmails =
     {
         "ahmed.hassan@medicare.test",
         "sara.mostafa@medicare.test",
