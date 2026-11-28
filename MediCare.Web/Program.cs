@@ -42,7 +42,7 @@ if (!string.IsNullOrWhiteSpace(googleId) && !string.IsNullOrWhiteSpace(googleSec
 }
 
 // Email (password reset codes). See MediCare.Web/Infrastructure/SmtpEmailService.cs for the settings.
-builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddHttpClient<IEmailService, SmtpEmailService>();
 
 // cookie paths
 builder.Services.ConfigureApplicationCookie(options =>

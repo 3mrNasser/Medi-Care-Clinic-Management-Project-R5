@@ -104,9 +104,15 @@ jobs:
       #              SEED_DEMO_DATA ('true' adds sample doctors/specializations/test patient; their
       #              password is the SEED_ADMIN_PASSWORD)
       #   Secrets:   MONSTERASP_DB_PASSWORD, SEED_ADMIN_PASSWORD
+      #   Email (password reset codes), variable EMAIL_FROM plus one of:
+      #     secret GMAIL_APP_PASSWORD (Gmail SMTP; EMAIL_FROM is the Gmail address)
+      #     secret BREVO_API_KEY      (Brevo HTTPS API; EMAIL_FROM is a sender verified in Brevo)
       - name: Add production settings
         shell: pwsh
         env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
           DB_NAME: ${{ vars.MONSTERASP_DB }}
           DB_PASSWORD: ${{ secrets.MONSTERASP_DB_PASSWORD }}
@@ -129,6 +135,14 @@ jobs:
             }
             if ($env:DEMO_DATA -eq 'true') {
               $settings.Seed = @{ DemoData = $true }
+            }
+            if ($env:BREVO_API_KEY -and $env:EMAIL_FROM) {
+              $settings.Email = @{ BrevoApiKey = $env:BREVO_API_KEY; From = $env:EMAIL_FROM }
+            } elseif ($env:GMAIL_APP_PASSWORD -and $env:EMAIL_FROM) {
+              $settings.Email = @{
+                Host = 'smtp.gmail.com'; Port = 587; EnableSsl = $true
+                UserName = $env:EMAIL_FROM; Password = ($env:GMAIL_APP_PASSWORD -replace '\s', ''); From = $env:EMAIL_FROM
+              }
             }
             $settings | ConvertTo-Json -Depth 5 | Set-Content -Path $target -Encoding utf8
           } else {
