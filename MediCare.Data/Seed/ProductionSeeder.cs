@@ -58,7 +58,26 @@ public static class ProductionSeeder
         if (string.IsNullOrWhiteSpace(demoPassword))
             throw new InvalidOperationException("Demo data needs a password for the demo accounts.");
 
-        await DbSeeder.SeedAsync(services.GetRequiredService<ApplicationDbContext>());
+        var db = services.GetRequiredService<ApplicationDbContext>();
+        await DbSeeder.SeedAsync(db);
+
+        // Give demo doctors who have no working hours yet Sunday–Thursday 09:00–17:00, so patients can book.
+        var demoDoctors = db.DoctorProfiles
+            .Where(d => IdentitySeeder.DoctorEmails.Contains(d.User.Email!)
+                        && !db.AvailabilitySlots.Any(s => s.DoctorProfileId == d.Id))
+            .ToList();
+        foreach (var doctor in demoDoctors)
+        {
+            foreach (var day in new[] { DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday })
+                db.AvailabilitySlots.Add(new AvailabilitySlot
+                {
+                    DoctorProfileId = doctor.Id,
+                    DayOfWeek = day,
+                    StartTime = new TimeOnly(9, 0),
+                    EndTime = new TimeOnly(17, 0)
+                });
+        }
+        await db.SaveChangesAsync();
 
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var accounts = IdentitySeeder.DoctorEmails.Select(e => (Email: e, Role: "Doctor"))

@@ -76,6 +76,7 @@ public class ProductionSeederTests : IDisposable
         var users = check.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         Assert.Equal(4, await db.DoctorProfiles.CountAsync());
+        Assert.Equal(4 * 5, await db.AvailabilitySlots.CountAsync()); // Sun–Thu for each demo doctor, not doubled on rerun
         Assert.NotEmpty(db.Specializations);
 
         var doctor = await users.FindByEmailAsync(IdentitySeeder.DoctorEmails[0]);
