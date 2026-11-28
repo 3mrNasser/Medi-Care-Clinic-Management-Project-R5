@@ -1,0 +1,27 @@
+# Keeps the free MonsterASP.NET site awake. The free plan stops the app after a few idle minutes,
+# so the next visitor waits for a cold start (app boot + database connection). Pinging a page that
+# touches the database every 10 minutes keeps it warm. GitHub may delay scheduled runs a little.
+name: Keep site warm
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping the live site
+    if: vars.MONSTERASP_WEBSITE_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://medicare-r5.runasp.net' }}
+        run: |
+          for path in / /Doctors; do
+            curl --silent --show-error --output /dev/null --max-time 90 \
+              --write-out "$path -> %{http_code} in %{time_total}s\n" "$SITE_URL$path" || true
+          done
