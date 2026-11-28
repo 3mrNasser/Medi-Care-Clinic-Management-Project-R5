@@ -6,6 +6,8 @@
 **Track:** Full Stack .NET Web Developer  
 **Architecture Style:** Layered MVC Monolith / N-Tier Architecture (`MediCare.Web`, `MediCare.Services`, `MediCare.Data`)  
 
+**Live demo:** <https://medicare-r5.runasp.net>
+
 ---
 
 ## Project Overview
@@ -56,12 +58,12 @@ All use the password **`Dev123456`**. They are created by `MediCare.Data/Seed/Id
 
 ### Configuration (optional services)
 Secrets are **never** stored in `appsettings.json` or in git. Use user-secrets on your machine
-(the project already has a `UserSecretsId`) and App Service settings on Azure.
+(the project already has a `UserSecretsId`) and GitHub Actions secrets for the hosted site (see *CI/CD and deployment*).
 Every service below is optional: without it the app still runs, and in Development the message is written to the console log instead.
 
 | Feature | Settings | How to set them locally |
 | :--- | :--- | :--- |
-| **Email** (password-reset codes, appointment emails, reminders) | `Email:Host`, `Email:Port`, `Email:UserName`, `Email:Password`, `Email:From`, `Email:EnableSsl` | `dotnet user-secrets set "Email:Host" "smtp.gmail.com" --project MediCare.Web` (Gmail: use an *App Password*; SendGrid SMTP also works: host `smtp.sendgrid.net`, user `apikey`) |
+| **Email** (password-reset codes, appointment emails, reminders) | `Email:Host`, `Email:Port`, `Email:UserName`, `Email:Password`, `Email:From`, `Email:EnableSsl` | `dotnet user-secrets set "Email:Host" "smtp.gmail.com" --project MediCare.Web` (Gmail: port `587`, `EnableSsl` `true`, the password is a Google *App Password*, not the account password) |
 | **SMS** (24-hour reminders, Twilio) | `Twilio:AccountSid`, `Twilio:AuthToken`, `Twilio:From` | `dotnet user-secrets set "Twilio:AccountSid" "AC..." --project MediCare.Web` (a trial account can only text verified numbers; set `Twilio:OverrideTo` to your verified number to send every SMS there, prefixed with the real recipient) |
 | **Google sign-in** | `Authentication:Google:ClientId`, `Authentication:Google:ClientSecret` | `dotnet user-secrets set "Authentication:Google:ClientId" "..." --project MediCare.Web` (redirect URI: `https://<host>/signin-google`) |
 | **Reminder job** | `Reminders:Enabled` (default `true`), `Reminders:IntervalMinutes` (default `10`) | `appsettings.json` or user-secrets |
@@ -94,7 +96,7 @@ ASP.NET Core Identity with role-based authorization (`[Authorize(Roles = "...")]
 ```bash
 dotnet test MediCare.slnx
 ```
-`MediCare.Tests` (xUnit, **71 tests**):
+`MediCare.Tests` (xUnit, **91 tests**):
 * **Unit tests:** `NotificationFactory` (right type, recipient, channels and text for every event), `AppointmentFactory` (right class and price for every visit type, the follow-up 60-day rule) and `ReminderRules` (due only within the next 24 hours).
 * **UI tests** (`MediCare.Tests/UI`, `Microsoft.AspNetCore.Mvc.Testing`): the real app runs in memory on SQLite and the tests request real pages and post real forms with anti-forgery tokens and login cookies. Critical paths: home page, login redirect for visitors, wrong password, each role lands on its home, a patient can't open admin pages, booking through the form, a POST without the anti-forgery token is refused, the doctor confirms and the patient is notified and emailed, the admin dashboard and PDF report.
 * **Integration tests** (real services, repositories and Unit of Work on an in-memory SQLite database): booking creates a pending appointment and notifies the doctor; the same time can't be booked twice; times outside working hours are refused; booked times disappear from the free times; confirming notifies the patient in-app and by email; another doctor can't confirm; cancelling frees the time and notifies the doctor; a reminder is sent once by every channel; no reminder for pending or far appointments; "mark all as read"; a user can't open someone else's notification.
@@ -106,13 +108,30 @@ Public interfaces (services, repositories, Unit of Work) and the factories have 
 ## CI/CD and deployment
 GitHub Actions workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 * **Every pull request and push to `main`:** restore → build (Release) → run all tests → upload the test results.
-* **Deploy to Azure App Service** (push to `main`): runs only after the Azure setup exists. Add, in *Settings → Secrets and variables → Actions*:
-  * variable `AZURE_WEBAPP_NAME` (the App Service name)
-  * secret `AZURE_WEBAPP_PUBLISH_PROFILE` (Azure portal → App Service → *Download publish profile*)
-* On Azure, set `ConnectionStrings__DefaultConnection` (Azure SQL) and the optional secrets above as **App Service → Configuration** settings, then apply the migrations once:
-  `dotnet ef database update --project MediCare.Data --startup-project MediCare.Web --connection "<Azure SQL connection string>"`.
-* On start in Production/Staging the app creates the `Patient` / `Doctor` / `Admin` roles if missing (needed for sign-up). To get the first admin account, also set `SeedAdmin__Email` and `SeedAdmin__Password`; the account is created once and its password is never overwritten. No test accounts are created outside Development.
-* Turn on **Always On** in App Service (the 24-hour reminder job is a background service), and set `Storage__UploadsPath` to a folder under `/home` (e.g. `/home/data/uploads`) so uploaded documents survive restarts and redeploys.
+* **Deploy to MonsterASP.NET** (push to `main`): the live site <https://medicare-r5.runasp.net> runs on the free
+  MonsterASP.NET plan (IIS + SQL Server). The job publishes the app framework-dependent (the free app pool is 32-bit)
+  and deploys it with WebDeploy. It writes `appsettings.Production.json` from these GitHub *Settings → Secrets and variables → Actions*:
+
+  | Kind | Name | Used for |
+  | :--- | :--- | :--- |
+  | variable | `MONSTERASP_WEBSITE_NAME`, `MONSTERASP_DB` | site and database names (the deploy runs only when they are set) |
+  | secret | `MONSTERASP_SERVER`, `MONSTERASP_USERNAME`, `MONSTERASP_PASSWORD` | WebDeploy login |
+  | secret | `MONSTERASP_DB_PASSWORD` | SQL Server connection string |
+  | secret / variable | `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_EMAIL` (default `admin@medicare.com`) | first admin account |
+  | variable | `SEED_DEMO_DATA` = `true` | optional sample doctors and specializations |
+  | variable + secret | `EMAIL_FROM` + `GMAIL_APP_PASSWORD` | password-reset and appointment emails through Gmail SMTP |
+  | secret | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | "Continue with Google" (OAuth redirect URI `https://medicare-r5.runasp.net/signin-google`) |
+
+  The database schema is created by the EF Core migrations on start.
+* **Keep site warm:** [`.github/workflows/keep-warm.yml`](.github/workflows/keep-warm.yml) pings the site every 10 minutes,
+  because the free plan stops the app after a few idle minutes.
+* **Deploy to Azure App Service** (optional, push to `main`): kept ready in the same workflow for when an Azure subscription
+  is available. It runs only when the variable `AZURE_WEBAPP_NAME` and the secret `AZURE_WEBAPP_PUBLISH_PROFILE` are set;
+  then set the connection string and the settings above as **App Service → Configuration**, turn on **Always On**
+  (the reminder job is a background service) and set `Storage__UploadsPath` to a folder under `/home`.
+* On start in Production/Staging the app creates the `Patient` / `Doctor` / `Admin` roles if missing (needed for sign-up). The
+  first admin account is created once from `SeedAdmin__Email` / `SeedAdmin__Password` and its password is never overwritten.
+  No test accounts are created outside Development.
 
 ---
 
@@ -122,7 +141,7 @@ GitHub Actions workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 | :--- | :--- | :--- | :--- |
 | **1** | **Amr Nasser** | **Team Leader, Software Architect & Core Backend Lead** | Project leadership, GitHub repository management, N-Tier architecture setup (`MediCare.Web`, `MediCare.Services`, `MediCare.Data`), EF Core schema design, Generic & Specific Repositories, Unit of Work, and server-side booking conflict detection. |
 | **2** | **Basmala Mohamed** | **Identity, Security & Admin Dashboard Developer** | Multi-role authentication and authorization (`Patient`, `Doctor`, `Admin`) using ASP.NET Core Identity, role-specific registration workflows, and Admin Dashboard management (doctor approvals, user accounts, and specializations). |
-| **3** | **Ali Mohamed** | **Real-Time, Notifications & Cloud DevOps Engineer** | Factory Pattern (`NotificationFactory`) implementation, real-time alerts via SignalR (`AppointmentHub`), automated 24-hour reminders via Twilio (SMS) and SendGrid (Email), and Microsoft Azure deployment with CI/CD pipelines. |
+| **3** | **Ali Mohamed** | **Real-Time, Notifications & Cloud DevOps Engineer** | Factory Pattern (`NotificationFactory`) implementation, real-time alerts via SignalR (`AppointmentHub`), automated 24-hour reminders via Twilio (SMS) and SMTP email, Google sign-in, and cloud deployment (MonsterASP.NET live site, Azure-ready) with CI/CD pipelines. |
 | **4** | **Sara Elsaeid** | **Frontend, Interactive Calendar & UI/UX Lead** | UI/UX wireframing, responsive views using Bootstrap 5, WCAG 2.2 AA accessibility compliance, doctor search/filter UI, FullCalendar.js integration, and Doctor Dashboard schedule views. |
 | **5** | **Youssef Elazrk** | **Medical Modules & Analytics Developer** | Patient Profile dashboard, authorized Medical Records and Digital Prescription System (print-friendly format), medical document/X-ray uploads, and Chart.js administrative analytics with PDF/Excel export. |
 
@@ -135,7 +154,7 @@ GitHub Actions workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 ├── MediCare.Services/     # Business logic: services, DTOs, NotificationFactory, booking & reminder rules
 ├── MediCare.Data/         # Data access: EF Core DbContext, entities, migrations, Generic Repository, Unit of Work, seeders
 ├── MediCare.Tests/        # xUnit unit + integration tests
-├── .github/workflows/     # CI/CD (build, test, deploy to Azure)
+├── .github/workflows/     # CI/CD (build, test, deploy to MonsterASP.NET / Azure) and keep-warm ping
 │
 ├── docs/                                                   # Official PDF Deliverables
 │   ├── 01_Project Planning & Management.pdf
@@ -187,7 +206,7 @@ All project deliverables are available in both **interactive Markdown format (`m
 | **4.3 Data Flow & System Behavior** | Level 0/1 DFD, Sequence, Activity, State & Class Diagrams | [4.3 Data Flow and System Behavior.md](mdFiles/4.3%20Data%20Flow%20and%20System%20Behavior.md) | [04_3_Data Flow & System Behavior.pdf](docs/04_3_Data%20Flow%20%26%20System%20Behavior.pdf) |
 | **4.4 UI/UX Design & Prototyping** | Design principles, Vitala color palette & typography, implemented screens & `WCAG 2.2 AA` guidelines | [4.4 UI UX Design and Prototyping.md](mdFiles/4.4%20UI%20UX%20Design%20and%20Prototyping.md) | [04_4_UI UX Design & Prototyping.pdf](docs/04_4_UI%20UX%20Design%20%26%20Prototyping.pdf) |
 | **4.5 System Deployment & Integration** | Technology Stack, Cloud Deployment Diagram & N-Tier Component Diagram | [4.5 System Deployment and Integration.md](mdFiles/4.5%20System%20Deployment%20and%20Integration.md) | [04_5_System Deployment & Integration.pdf](docs/04_5_System%20Deployment%20%26%20Integration.pdf) |
-| **4.6 Additional Deliverables** | Internal Endpoints/API Docs, Testing & Validation Plan & Azure CI/CD Strategy | [4.6 Additional Deliverables.md](mdFiles/4.6%20Additional%20Deliverables.md) | [04_6_Additional Deliverables.pdf](docs/04_6_Additional%20Deliverables.pdf) |
+| **4.6 Additional Deliverables** | Internal Endpoints/API Docs, Testing & Validation Plan & CI/CD and Hosting Strategy | [4.6 Additional Deliverables.md](mdFiles/4.6%20Additional%20Deliverables.md) | [04_6_Additional Deliverables.pdf](docs/04_6_Additional%20Deliverables.pdf) |
 
 ---
 
@@ -209,5 +228,5 @@ Screenshots used in the manual: [`docs/screenshots/`](docs/screenshots/).
 ## Technology Stack Summary
 * **Presentation Layer (`MediCare.Web`):** ASP.NET Core MVC, Razor Views, Bootstrap 5, JavaScript, FullCalendar.js, Chart.js, SignalR.
 * **Business Logic Layer (`MediCare.Services`):** C# Services, Dependency Injection, Factory Pattern, Conflict Detection Engine, Scheduled Reminder Jobs.
-* **Data Access Layer (`MediCare.Data`):** Entity Framework Core (Code-First Migrations), Microsoft SQL Server / Azure SQL Database, Generic & Specific Repositories, Unit of Work Pattern.
-* **Security & Cloud Integrations:** ASP.NET Core Identity (Role-Based Access Control), Twilio API (SMS), SendGrid API (Email), Microsoft Azure App Service, Azure SignalR Service, GitHub Actions / Azure DevOps (CI/CD).
+* **Data Access Layer (`MediCare.Data`):** Entity Framework Core (Code-First Migrations), Microsoft SQL Server (MonsterASP.NET hosted, Azure SQL ready), Generic & Specific Repositories, Unit of Work Pattern.
+* **Security & Cloud Integrations:** ASP.NET Core Identity (Role-Based Access Control), Twilio API (SMS), Gmail SMTP (Email), Google OAuth sign-in, MonsterASP.NET hosting (live), Microsoft Azure App Service (ready in CI), GitHub Actions (CI/CD).
