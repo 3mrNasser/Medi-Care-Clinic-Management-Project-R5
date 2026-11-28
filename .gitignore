@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Uploaded medical documents (local storage)
 MediCare.Web/App_Data/
+
+# Production secrets (connection string, keys) - put on the server or in the PRODUCTION_APPSETTINGS secret
+MediCare.Web/appsettings.Production.json

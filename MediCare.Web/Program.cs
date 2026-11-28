@@ -106,6 +106,12 @@ else if (app.Environment.IsProduction() || app.Environment.IsStaging())
     // Hosted: roles must exist or patient sign-up fails. The first admin comes from
     // the SeedAdmin__Email / SeedAdmin__Password App Service settings (optional).
     using var scope = app.Services.CreateScope();
+
+    // Shared hosts (MonsterASP.NET) give no shell to run "dotnet ef database update", so create or
+    // update the schema here. Set Database:MigrateOnStartup to false to manage migrations by hand.
+    if (builder.Configuration.GetValue("Database:MigrateOnStartup", true))
+        await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+
     await ProductionSeeder.SeedAsync(scope.ServiceProvider,
         builder.Configuration["SeedAdmin:Email"], builder.Configuration["SeedAdmin:Password"]);
 }

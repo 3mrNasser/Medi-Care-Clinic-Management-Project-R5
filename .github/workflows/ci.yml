@@ -72,3 +72,69 @@ jobs:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: publish
+
+  # Free alternative to Azure. Runs only after these exist in Settings → Secrets and variables → Actions
+  # (all values are on MonsterASP → Websites → your site → Deploy → WebDeploy):
+  #   Variables: MONSTERASP_WEBSITE_NAME   (the site name, e.g. site12345)
+  #   Secrets:   MONSTERASP_SERVER         (WebDeploy URL with port, e.g. https://site12345.siteasp.net:8172)
+  #              MONSTERASP_USERNAME / MONSTERASP_PASSWORD   (WebDeploy login)
+  #              PRODUCTION_APPSETTINGS    (optional: full appsettings.Production.json with the
+  #                                         connection string, SeedAdmin, SMTP, Twilio, Google keys)
+  deploy-monsterasp:
+    name: Deploy to MonsterASP.NET
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.MONSTERASP_WEBSITE_NAME != ''
+    runs-on: windows-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Self-contained, so it runs even if the host has no .NET 10 runtime installed.
+      - name: Publish
+        run: dotnet publish MediCare.Web/MediCare.Web.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
+
+      # Either PRODUCTION_APPSETTINGS (a full JSON file) or, simpler, the separate values:
+      #   Variables: MONSTERASP_DB (database name, e.g. db12345), SEED_ADMIN_EMAIL (default admin@medicare.com)
+      #   Secrets:   MONSTERASP_DB_PASSWORD, SEED_ADMIN_PASSWORD
+      - name: Add production settings
+        shell: pwsh
+        env:
+          PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
+          DB_NAME: ${{ vars.MONSTERASP_DB }}
+          DB_PASSWORD: ${{ secrets.MONSTERASP_DB_PASSWORD }}
+          ADMIN_EMAIL: ${{ vars.SEED_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+        run: |
+          $target = 'publish/appsettings.Production.json'
+          if ($env:PRODUCTION_APPSETTINGS) {
+            Set-Content -Path $target -Value $env:PRODUCTION_APPSETTINGS -Encoding utf8
+          } elseif ($env:DB_NAME -and $env:DB_PASSWORD) {
+            $settings = [ordered]@{
+              ConnectionStrings = @{
+                DefaultConnection = "Server=$($env:DB_NAME).databaseasp.net; Database=$($env:DB_NAME); User Id=$($env:DB_NAME); Password=$($env:DB_PASSWORD); Encrypt=False; MultipleActiveResultSets=True;"
+              }
+            }
+            if ($env:ADMIN_PASSWORD) {
+              $email = if ($env:ADMIN_EMAIL) { $env:ADMIN_EMAIL } else { 'admin@medicare.com' }
+              $settings.SeedAdmin = @{ Email = $email; Password = $env:ADMIN_PASSWORD }
+            }
+            $settings | ConvertTo-Json -Depth 5 | Set-Content -Path $target -Encoding utf8
+          } else {
+            Write-Host "No production settings given; keeping the settings already on the server."
+          }
+
+      - name: Deploy
+        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
+        with:
+          website-name: ${{ vars.MONSTERASP_WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.MONSTERASP_SERVER }}
+          server-username: ${{ secrets.MONSTERASP_USERNAME }}
+          server-password: ${{ secrets.MONSTERASP_PASSWORD }}
+          source-path: '\publish\'
+          # Keep uploaded medical documents between deployments.
+          skip-directory-paths: 'App_Data'
