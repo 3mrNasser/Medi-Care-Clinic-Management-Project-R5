@@ -94,9 +94,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # Self-contained, so it runs even if the host has no .NET 10 runtime installed.
+      # Framework-dependent (AnyCPU): MonsterASP has the .NET 10 runtime, and its free sites run a
+      # 32-bit app pool, so a self-contained win-x64 build fails with HTTP 500.32.
       - name: Publish
-        run: dotnet publish MediCare.Web/MediCare.Web.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
+        run: dotnet publish MediCare.Web/MediCare.Web.csproj --configuration Release --output publish
 
       # Either PRODUCTION_APPSETTINGS (a full JSON file) or, simpler, the separate values:
       #   Variables: MONSTERASP_DB (database name, e.g. db12345), SEED_ADMIN_EMAIL (default admin@medicare.com)
@@ -136,5 +137,6 @@ jobs:
           server-username: ${{ secrets.MONSTERASP_USERNAME }}
           server-password: ${{ secrets.MONSTERASP_PASSWORD }}
           source-path: '\publish\'
-          # Keep uploaded medical documents between deployments.
+          # Remove files left by older builds, but keep uploaded medical documents.
+          target-delete: 'true'
           skip-directory-paths: 'App_Data'
