@@ -104,9 +104,12 @@ jobs:
       #              SEED_DEMO_DATA ('true' adds sample doctors/specializations/test patient; their
       #              password is the SEED_ADMIN_PASSWORD)
       #   Secrets:   MONSTERASP_DB_PASSWORD, SEED_ADMIN_PASSWORD
+      #   Email (password reset codes): secret BREVO_API_KEY + variable EMAIL_FROM (a sender verified in Brevo)
       - name: Add production settings
         shell: pwsh
         env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           PRODUCTION_APPSETTINGS: ${{ secrets.PRODUCTION_APPSETTINGS }}
           DB_NAME: ${{ vars.MONSTERASP_DB }}
           DB_PASSWORD: ${{ secrets.MONSTERASP_DB_PASSWORD }}
@@ -129,6 +132,9 @@ jobs:
             }
             if ($env:DEMO_DATA -eq 'true') {
               $settings.Seed = @{ DemoData = $true }
+            }
+            if ($env:BREVO_API_KEY -and $env:EMAIL_FROM) {
+              $settings.Email = @{ BrevoApiKey = $env:BREVO_API_KEY; From = $env:EMAIL_FROM }
             }
             $settings | ConvertTo-Json -Depth 5 | Set-Content -Path $target -Encoding utf8
           } else {
