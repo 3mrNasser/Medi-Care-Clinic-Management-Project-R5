@@ -16,6 +16,12 @@ public interface IAppointmentService
     /// </summary>
     Task<IEnumerable<TimeOnly>> GetAvailableTimesAsync(int doctorId, DateOnly date);
 
+    /// <summary>
+    /// The first day on or after <paramref name="from"/> (and not before today) that has at least one free time,
+    /// looking up to <paramref name="maxDays"/> days ahead. Null when there is none in that window.
+    /// </summary>
+    Task<DateOnly?> GetNextAvailableDateAsync(int doctorId, DateOnly from, int maxDays = 60);
+
     /// <summary>Books a <c>Pending</c> appointment and notifies the doctor.</summary>
     /// <param name="patientId">Identity user id of the patient.</param>
     /// <param name="doctorId">Id of the doctor's profile.</param>

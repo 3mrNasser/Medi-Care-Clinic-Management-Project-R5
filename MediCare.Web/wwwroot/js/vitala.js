@@ -207,7 +207,32 @@ window.vtT = (s) => (window.vtText && window.vtText[s]) || s;
     const slots = $('[data-vt-slots]', root);
     const empty = $('[data-vt-slots-empty]', root);
     const submit = $('[data-vt-booking-submit]', root);
+    const next = $('[data-vt-next]', root);
+    const nextLink = $('[data-vt-next-link]', root);
+    const noNext = $('[data-vt-no-next]', root);
     if (!dateInput || !slots) return;
+
+    // Response: { times: ["10:00:00", ...], nextDate: "yyyy-MM-dd" | null, nextLabel: "Monday 30 Nov" | null }
+    const drawNext = (data) => {
+      const has = !!data.nextDate;
+      if (next) next.hidden = !has;
+      if (noNext) noNext.hidden = has;
+      if (nextLink && has) {
+        nextLink.textContent = data.nextLabel;
+        nextLink.setAttribute('data-date', data.nextDate);
+        const u = new URL(nextLink.href, window.location.href);
+        u.searchParams.set('date', data.nextDate);
+        nextLink.href = u.toString();
+      }
+    };
+
+    if (nextLink) nextLink.addEventListener('click', (e) => {
+      const d = nextLink.getAttribute('data-date');
+      if (!d) return;
+      e.preventDefault();
+      dateInput.value = d;
+      dateInput.dispatchEvent(new Event('change'));
+    });
 
     const draw = (times) => {
       slots.innerHTML = '';
@@ -234,7 +259,9 @@ window.vtT = (s) => (window.vtText && window.vtText[s]) || s;
       try {
         const res = await fetch(url + '?doctorId=' + encodeURIComponent(doctorId) + '&date=' + encodeURIComponent(date), { headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(res.status);
-        draw(await res.json());
+        const data = await res.json();
+        draw(data.times || []);
+        drawNext(data);
         const u = new URL(window.location.href);
         u.searchParams.set('date', date);
         window.history.replaceState(null, '', u);

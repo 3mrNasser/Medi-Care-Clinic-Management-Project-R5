@@ -7,7 +7,7 @@
     ViewData["Title"] = "Appointments";
     ViewData["ActiveNav"] = "DoctorAppointments";
     ViewData["SidebarRole"] = "Doctor";
-    var today = DateOnly.FromDateTime(DateTime.Now);
+    var today = ClinicClock.Today;
     var list = Model.ToList();
     var todayCount = list.Count(a => a.Date == today && a.Status is AppointmentStatus.Pending or AppointmentStatus.Confirmed);
     var pending = list.Count(a => a.Status == AppointmentStatus.Pending);

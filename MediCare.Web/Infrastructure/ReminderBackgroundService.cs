@@ -1,3 +1,4 @@
+using MediCare.Services.Common;
 using MediCare.Services.Interfaces;
 
 namespace MediCare.Web.Infrastructure;
@@ -33,7 +34,7 @@ public class ReminderBackgroundService : BackgroundService
             {
                 using var scope = _scopes.CreateScope();
                 var notifications = scope.ServiceProvider.GetRequiredService<INotificationService>();
-                var sent = await notifications.SendDueRemindersAsync(DateTime.Now);
+                var sent = await notifications.SendDueRemindersAsync(ClinicClock.Now);
                 if (sent > 0)
                     _logger.LogInformation("Sent {Count} appointment reminder(s).", sent);
             }

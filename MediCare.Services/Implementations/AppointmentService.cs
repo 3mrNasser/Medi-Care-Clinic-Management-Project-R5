@@ -23,7 +23,8 @@ public class AppointmentService : IAppointmentService
 
     public async Task<IEnumerable<TimeOnly>> GetAvailableTimesAsync(int doctorId, DateOnly date)
     {
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var now = ClinicClock.Now;
+        var today = DateOnly.FromDateTime(now);
         if (date < today)
             return Enumerable.Empty<TimeOnly>();
 
@@ -56,7 +57,7 @@ public class AppointmentService : IAppointmentService
             while (current + step <= end)
             {
                 var time = TimeOnly.FromTimeSpan(current);
-                var isPast = date == today && time <= TimeOnly.FromDateTime(DateTime.Now);
+                var isPast = date == today && time <= TimeOnly.FromDateTime(now);
                 if (!bookedTimes.Contains(time) && !isPast)
                     result.Add(time);
 
@@ -65,6 +66,27 @@ public class AppointmentService : IAppointmentService
         }
 
         return result.OrderBy(t => t);
+    }
+
+    public async Task<DateOnly?> GetNextAvailableDateAsync(int doctorId, DateOnly from, int maxDays = 60)
+    {
+        var today = ClinicClock.Today;
+        if (from < today)
+            from = today;
+
+        // No weekly hours at all → nothing to find; skip the day-by-day search.
+        var workingDays = (await _unitOfWork.Slots.FindAsync(s => s.DoctorProfileId == doctorId))
+            .Select(s => s.DayOfWeek).ToHashSet();
+        if (workingDays.Count == 0)
+            return null;
+
+        for (var i = 0; i < maxDays; i++)
+        {
+            var day = from.AddDays(i);
+            if (workingDays.Contains(day.DayOfWeek) && (await GetAvailableTimesAsync(doctorId, day)).Any())
+                return day;
+        }
+        return null;
     }
 
     public async Task<ServiceResult> BookAsync(
@@ -301,7 +323,7 @@ public class AppointmentService : IAppointmentService
 
     private static bool HasPassed(Appointment appointment)
     {
-        var now = DateTime.Now;
+        var now = ClinicClock.Now;
         var today = DateOnly.FromDateTime(now);
 
         return appointment.AppointmentDate < today

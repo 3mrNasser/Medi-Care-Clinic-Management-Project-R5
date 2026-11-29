@@ -1190,6 +1190,15 @@
   <data name="No available times on this day. Try another date." xml:space="preserve">
     <value>لا توجد مواعيد متاحة في هذا اليوم. جرّب تاريخًا آخر.</value>
   </data>
+  <data name="No free times left on this day." xml:space="preserve">
+    <value>لا توجد مواعيد متاحة متبقية في هذا اليوم.</value>
+  </data>
+  <data name="Next free day:" xml:space="preserve">
+    <value>أقرب يوم متاح:</value>
+  </data>
+  <data name="This doctor has no free times in the next 60 days." xml:space="preserve">
+    <value>لا توجد مواعيد متاحة لدى هذا الطبيب خلال الـ 60 يومًا القادمة.</value>
+  </data>
   <data name="No doctors match your search" xml:space="preserve">
     <value>لا يوجد أطباء مطابقون لبحثك</value>
   </data>

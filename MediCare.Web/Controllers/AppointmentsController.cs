@@ -1,3 +1,4 @@
+using MediCare.Services.Common;
 using MediCare.Data.Enums;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Security;
@@ -30,9 +31,23 @@ public class AppointmentsController : Controller
     [HttpGet]
     public async Task<IActionResult> AvailableTimes(int doctorId, DateOnly date)
     {
-        var times = await _appointmentService.GetAvailableTimesAsync(doctorId, date);
-        return Json(times);
+        var times = (await _appointmentService.GetAvailableTimesAsync(doctorId, date)).ToList();
+
+        // When the day is full (or already over), point the patient to the next day that has free times.
+        DateOnly? next = times.Count == 0
+            ? await _appointmentService.GetNextAvailableDateAsync(doctorId, date.AddDays(1))
+            : null;
+
+        return Json(new
+        {
+            times,
+            nextDate = next?.ToString("yyyy-MM-dd"),
+            nextLabel = next is { } n ? DayLabel(n) : null
+        });
     }
+
+    /// <summary>"Monday 30 Nov" in the current language.</summary>
+    private static string DayLabel(DateOnly day) => day.ToString("dddd d MMM");
 
     [HttpGet]
     public async Task<IActionResult> Book(int doctorId, DateOnly? date)
@@ -45,13 +60,21 @@ public class AppointmentsController : Controller
             return RedirectToAction("Index", "Doctors");
         }
 
-        var selected = date ?? DateOnly.FromDateTime(DateTime.Now);
+        // No date picked: open on the first day that actually has free times (today's may all be over).
+        var selected = date
+            ?? await _appointmentService.GetNextAvailableDateAsync(doctorId, ClinicClock.Today)
+            ?? ClinicClock.Today;
         ViewBag.Doctor = doctor;
         ViewBag.DoctorId = doctorId;
         ViewBag.Date = selected;
         ViewBag.Reviews = await _reviewService.GetForDoctorAsync(doctorId, take: 5);
 
-        var times = await _appointmentService.GetAvailableTimesAsync(doctorId, selected);
+        var times = (await _appointmentService.GetAvailableTimesAsync(doctorId, selected)).ToList();
+        DateOnly? next = times.Count == 0
+            ? await _appointmentService.GetNextAvailableDateAsync(doctorId, selected.AddDays(1))
+            : null;
+        ViewBag.NextDate = next;
+        ViewBag.NextLabel = next is { } n ? DayLabel(n) : null;
         return View(times);
     }
 

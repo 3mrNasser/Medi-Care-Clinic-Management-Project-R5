@@ -9,7 +9,7 @@
     var appointmentId = (int)ViewBag.AppointmentId;
     var date = (DateOnly)ViewBag.Date;
     var current = ViewBag.Current as string;
-    var today = DateOnly.FromDateTime(DateTime.Now);
+    var today = ClinicClock.Today;
 }
 
 <header class="vt-page-head">

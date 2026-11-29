@@ -131,7 +131,7 @@ public class PatientProfileService : IPatientProfileService
         if (phone is not null && !IsPhone(phone)) return ServiceResult.Fail("Enter the phone number with the country code, e.g. +201001234567.");
         var emergencyPhone = Clean(input.EmergencyContactPhone);
         if (emergencyPhone is not null && !IsPhone(emergencyPhone)) return ServiceResult.Fail("Enter a valid emergency contact phone number.");
-        if (input.DateOfBirth is { } dob && (dob > DateOnly.FromDateTime(DateTime.Today) || dob.Year < 1900))
+        if (input.DateOfBirth is { } dob && (dob > ClinicClock.Today || dob.Year < 1900))
             return ServiceResult.Fail("Enter a valid date of birth.");
         var gender = Clean(input.Gender);
         if (gender is not null && !Genders.Contains(gender)) return ServiceResult.Fail("Choose a gender from the list.");
@@ -313,14 +313,14 @@ public class TimeOffService : ITimeOffService
 
     public async Task<IReadOnlyList<TimeOffDto>> GetUpcomingAsync(int doctorId)
     {
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = ClinicClock.Today;
         var items = await _unitOfWork.TimeOffs.FindAsync(t => t.DoctorProfileId == doctorId && t.Date >= today);
         return items.OrderBy(t => t.Date).Select(t => new TimeOffDto { Id = t.Id, Date = t.Date, Reason = t.Reason }).ToList();
     }
 
     public async Task<ServiceResult> AddAsync(int doctorId, DateOnly date, string? reason)
     {
-        if (date < DateOnly.FromDateTime(DateTime.Now)) return ServiceResult.Fail("Choose today or a future date.");
+        if (date < ClinicClock.Today) return ServiceResult.Fail("Choose today or a future date.");
         if (reason is { Length: > 200 }) return ServiceResult.Fail("Reason must be 200 characters or fewer.");
         if ((await _unitOfWork.TimeOffs.FindAsync(t => t.DoctorProfileId == doctorId && t.Date == date)).Any())
             return ServiceResult.Fail("This day is already marked as off.");

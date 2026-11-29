@@ -587,6 +587,10 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 /* Booking */
 .vt-booking { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
 .vt-slots { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 20px; }
+.vt-slots-empty { margin: -8px 0 20px; }
+.vt-slots-empty p { margin: 0 0 8px; }
+.vt-slots-empty [data-vt-next] { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.vt-slots-empty [hidden] { display: none; }
 .vt-slot { position: relative; }
 .vt-slot input { position: absolute; opacity: 0; pointer-events: none; }
 .vt-slot span { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border: 1.5px solid var(--vt-border-strong); border-radius: 11px; background: #fff; font-size: 14px; font-weight: 600; color: var(--vt-text); cursor: pointer; transition: all .15s; }

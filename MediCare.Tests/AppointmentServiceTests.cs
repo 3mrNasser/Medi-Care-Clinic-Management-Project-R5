@@ -141,6 +141,34 @@ public sealed class AppointmentServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Next_available_date_is_the_next_working_day_with_free_times()
+    {
+        var next = await _appointments.GetNextAvailableDateAsync(_doctorId, _day.AddDays(-6));
+
+        Assert.Equal(_day, next);
+    }
+
+    [Fact]
+    public async Task Next_available_date_skips_a_fully_booked_day()
+    {
+        foreach (var t in new[] { new TimeOnly(9, 0), new TimeOnly(9, 30), new TimeOnly(10, 0), new TimeOnly(10, 30) })
+            Assert.True((await _appointments.BookAsync(PatientId, _doctorId, _day, t, null)).Success);
+
+        var next = await _appointments.GetNextAvailableDateAsync(_doctorId, _day);
+
+        Assert.Equal(_day.AddDays(7), next);
+    }
+
+    [Fact]
+    public async Task Next_available_date_is_null_without_working_hours()
+    {
+        _db.AvailabilitySlots.RemoveRange(_db.AvailabilitySlots);
+        _db.SaveChanges();
+
+        Assert.Null(await _appointments.GetNextAvailableDateAsync(_doctorId, _day));
+    }
+
+    [Fact]
     public async Task Confirming_notifies_the_patient_in_app_and_by_email()
     {
         await _appointments.BookAsync(PatientId, _doctorId, _day, new TimeOnly(9, 0), null);

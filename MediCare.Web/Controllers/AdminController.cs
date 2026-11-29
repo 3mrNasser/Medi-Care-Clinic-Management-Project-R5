@@ -1,3 +1,4 @@
+using MediCare.Services.Common;
 using MediCare.Data.Enums;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Infrastructure;
@@ -52,7 +53,7 @@ public class AdminController : Controller
     // Default: the last 12 months (including this one).
     private static (DateOnly From, DateOnly To) Range(DateOnly? from, DateOnly? to)
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = ClinicClock.Today;
         var t = to ?? new DateOnly(today.Year, today.Month, 1).AddMonths(1).AddDays(-1);
         var f = from ?? new DateOnly(t.Year, t.Month, 1).AddMonths(-11);
         if (f > t) (f, t) = (t, f);

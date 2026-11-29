@@ -15,7 +15,7 @@
     var nextDoctor = ViewBag.NextDoctor as MediCare.Services.DTOs.DoctorDto;
     string WhenText(DateOnly date, TimeOnly time)
     {
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = ClinicClock.Today;
         var day = date == today ? L["Today"].Value : date == today.AddDays(1) ? L["Tomorrow"].Value : date.ToString("ddd, d MMM");
         return $"{day}, {time.ToString("h:mm tt")}";
     }
