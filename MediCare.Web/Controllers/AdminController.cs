@@ -1,4 +1,6 @@
+using MediCare.Data.Entities;
 using MediCare.Services.Common;
+using Microsoft.AspNetCore.Identity;
 using MediCare.Data.Enums;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Infrastructure;
@@ -16,10 +18,14 @@ public class AdminController : Controller
     private readonly IAdminService _adminService;
     private readonly IReportService _reportService;
     private readonly ISpecializationService _specializations;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
     public AdminController(IDoctorService doctorService, IAdminService adminService, IReportService reportService,
-        ISpecializationService specializations)
+        ISpecializationService specializations, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
     {
+        _userManager = userManager;
+        _signInManager = signInManager;
         _doctorService = doctorService;
         _adminService = adminService;
         _reportService = reportService;
@@ -144,6 +150,63 @@ public class AdminController : Controller
         var result = await _specializations.UpdateAsync(id, name, description, isActive);
         Flash(result.Success, "Specialization saved.", result.Error);
         return RedirectToAction(nameof(Specializations));
+    }
+
+    // ---------- Admin's own profile: name and password ----------
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+        return View(user);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveProfile(string fullName)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        fullName = fullName?.Trim() ?? "";
+        if (fullName.Length is 0 or > 100)
+        {
+            TempData["Error"] = "Enter a name (up to 100 characters).";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        user.FullName = fullName;
+        var result = await _userManager.UpdateAsync(user);
+        if (result.Succeeded) await _signInManager.RefreshSignInAsync(user); // the sidebar reads the name from the cookie
+        Flash(result.Succeeded, "Profile saved.", "Could not save the profile.");
+        return RedirectToAction(nameof(Profile));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        string? error = null;
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
+            error = "Fill in all the password fields.";
+        else if (newPassword.Length < 6)
+            error = "Password must be at least 6 characters.";
+        else if (newPassword != confirmPassword)
+            error = "Passwords do not match.";
+        else
+        {
+            var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (result.Succeeded) await _signInManager.RefreshSignInAsync(user);
+            else error = result.Errors.Any(e => e.Code == "PasswordMismatch")
+                ? "The current password is wrong."
+                : "Could not change the password.";
+        }
+
+        Flash(error is null, "Your password was changed.", error);
+        return RedirectToAction(nameof(Profile));
     }
 
     private void Flash(bool success, string message, string? error)

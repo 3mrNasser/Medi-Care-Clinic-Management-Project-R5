@@ -103,13 +103,16 @@
     @if (signedIn)
     {
         var userRole = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Doctor") ? "Doctor" : User.IsInRole("Patient") ? "Patient" : null;
-        <div class="vt-sidebar__user">
+        @* The name card opens the signed-in user's own profile page. *@
+        var profileController = userRole switch { "Admin" => "Admin", "Doctor" => "DoctorProfile", _ => "PatientProfile" };
+        var profileAction = userRole == "Admin" ? "Profile" : "Index";
+        <a class="vt-sidebar__user" asp-controller="@profileController" asp-action="@profileAction" title="@L["My Profile"]">
             <span class="vt-sidebar__user-icon"><partial name="_VtIcon" model='"user:18"' /></span>
             <span class="vt-sidebar__user-text">
-                <span class="vt-sidebar__user-name" title="@User.Identity!.Name">@(User.FindFirst("FullName")?.Value ?? User.Identity!.Name)</span>
+                <span class="vt-sidebar__user-name">@(User.FindFirst("FullName")?.Value ?? User.Identity!.Name)</span>
                 @if (userRole is not null) { <span class="vt-sidebar__user-role">@L[userRole]</span> }
             </span>
-        </div>
+        </a>
     }
 
     @if (signedIn)
