@@ -1020,3 +1020,22 @@ textarea.vt-input { height: auto; min-height: 84px; padding: 12px 14px; resize: 
   [dir="rtl"] .vt-sidebar.is-open { transform: none; }
 }
 @media print { .vt-lang, .vt-main__bar { display: none !important; } }
+
+/* =========================================================================
+   Dark / light button next to the language toggle (_LangToggle) on every page
+   ========================================================================= */
+.vt-prefs { display: inline-flex; align-items: center; gap: 8px; }
+.vt-nav__actions .vt-prefs { align-self: center; }
+.vt-theme-btn { width: 36px; padding: 0; justify-content: center; }
+[data-theme="dark"] .vt-prefs:not(.vt-lang--light) .vt-lang__btn { color: var(--vt-text); }
+
+/* Dark mode: deeper navy for the blue gradient areas (landing, page bar, auth panel)
+   and dark cards in place of the white landing stats. */
+[data-theme="dark"] {
+  --vt-gradient: linear-gradient(135deg, #0F1A3D 0%, #0C1433 45%, #0A1029 75%, #070B1C 100%);
+  --vt-gradient-panel: linear-gradient(160deg, #0F1A3D 0%, #0C1433 40%, #0A1029 65%, #070B1C 100%);
+}
+[data-theme="dark"] .vt-stat { background: var(--vt-surface); border: 1px solid var(--vt-border); }
+[data-theme="dark"] .vt-stat strong { color: var(--vt-text); }
+[data-theme="dark"] .vt-doctor-highlight { background: rgba(255, 255, 255, .05); }
+@media print { .vt-prefs { display: none !important; } }
