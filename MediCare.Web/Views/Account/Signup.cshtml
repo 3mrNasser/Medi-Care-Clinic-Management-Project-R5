@@ -1,6 +1,6 @@
 @* 04 — Sign up (step 2, after Select Role)
    Reached as /Account/Signup?role=Patient|Doctor (defaults to Patient). Pharmacist/Admin cannot sign up here.
-   Fields posted: Role (hidden), FullName, Email, Password, ConfirmPassword;
+   Fields posted: Role (hidden), FullName, Email, PhoneNumber (patients), Password, ConfirmPassword;
    doctors also: Specialty, ClinicAddress, ConsultationFee, ClinicPhone, YearsOfExperience, Bio, Photo (file)
    Security: the backend must not trust Role=Admin from this form (see docs/VITALA-FRONTEND.md).
    When the POST action returns View(model) after a failed signup, this view keeps the posted
@@ -68,6 +68,19 @@
                data-val-email="@L["Enter a valid email address."]" />
         <span class="vt-field-error" data-valmsg-for="Email" data-valmsg-replace="true">@ServerError("Email")</span>
     </div>
+
+    @if (!isDoctor)
+    {
+        <div class="vt-field">
+            <label class="vt-label" for="PhoneNumber">@L["Mobile number"]</label>
+            <input class="vt-input" id="PhoneNumber" name="PhoneNumber" type="tel" autocomplete="tel" maxlength="20" value="@Posted("PhoneNumber")" required
+                   placeholder="@L["e.g. 0100 123 4567"]"
+                   data-val="true"
+                   data-val-required="@L["Mobile number is required."]"
+                   data-val-regex="@L["Enter a valid mobile number, e.g. 01001234567."]" data-val-regex-pattern="^\+?[0-9 ]{8,20}$" />
+            <span class="vt-field-error" data-valmsg-for="PhoneNumber" data-valmsg-replace="true">@ServerError("PhoneNumber")</span>
+        </div>
+    }
 
     <div class="vt-field">
         <label class="vt-label" for="Password">@L["Password"]</label>

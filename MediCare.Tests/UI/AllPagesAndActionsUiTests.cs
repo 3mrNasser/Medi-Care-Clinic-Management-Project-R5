@@ -309,6 +309,12 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         var admin = await LoggedInAsync(NewBrowser(), IdentitySeeder.AdminEmail);
 
         var pendingDoctor = WithDb(db => db.DoctorProfiles.AsNoTracking().First(d => !d.IsApproved).Id);
+
+        // Search on the doctors page filters the table.
+        var found = await admin.GetStringAsync("/Admin/Doctors?q=Ahmed");
+        Assert.Contains("Dr. Ahmed Hassan", found);
+        Assert.Contains("No doctors found", await admin.GetStringAsync("/Admin/Doctors?q=zzz-nobody"));
+
         var token = await TokenFromAsync(admin, "/Admin/Doctors");
         AssertSaved(await PostFormAsync(admin, "/Admin/Approve", token, ("doctorId", pendingDoctor.ToString())), "Approve");
         Assert.True(WithDb(db => db.DoctorProfiles.Single(d => d.Id == pendingDoctor).IsApproved));
@@ -356,11 +362,18 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
     {
         var browser = NewBrowser();
         var token = await TokenFromAsync(browser, "/Account/Signup?role=Patient");
+        // No mobile number: the form comes back with an error and no account is made.
+        var noPhone = await PostFormAsync(browser, "/Account/Signup", token,
+            ("FullName", "Smoke No Phone"), ("Email", "no.phone@medicare.test"),
+            ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"), ("Role", "Patient"));
+        Assert.Equal(HttpStatusCode.OK, noPhone.StatusCode);
+        Assert.False(WithDb(db => db.Users.Any(u => u.Email == "no.phone@medicare.test")));
+
         var signup = await PostFormAsync(browser, "/Account/Signup", token,
-            ("FullName", "Smoke New Patient"), ("Email", "new.patient@medicare.test"),
+            ("FullName", "Smoke New Patient"), ("Email", "new.patient@medicare.test"), ("PhoneNumber", "01001234567"),
             ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"), ("Role", "Patient"));
         Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
-        Assert.True(WithDb(db => db.Users.Any(u => u.Email == "new.patient@medicare.test")));
+        Assert.Equal("01001234567", WithDb(db => db.Users.Single(u => u.Email == "new.patient@medicare.test").PhoneNumber));
     }
 
     // ---------- doctor sign-up with full profile + photo, ratings ----------

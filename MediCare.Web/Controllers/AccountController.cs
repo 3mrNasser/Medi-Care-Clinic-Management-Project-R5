@@ -126,7 +126,7 @@ public class AccountController : Controller
                 }
             }
 
-            var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password, doctor, photo);
+            var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password, doctor, photo, isDoctor ? null : model.PhoneNumber);
             if (result.Succeeded)
             {
                 TempData["Success"] = model.Role?.Equals("Doctor", StringComparison.OrdinalIgnoreCase) == true

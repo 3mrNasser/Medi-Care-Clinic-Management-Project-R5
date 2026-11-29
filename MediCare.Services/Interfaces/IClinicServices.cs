@@ -18,6 +18,9 @@ public interface ISpecializationService
 
     /// <summary>Admin: renames, describes, shows or hides a specialty.</summary>
     Task<ServiceResult> UpdateAsync(int id, string name, string? description, bool isActive);
+
+    /// <summary>Admin: deletes a specialty that no doctor uses (e.g. one added by mistake). Used ones can only be hidden.</summary>
+    Task<ServiceResult> DeleteAsync(int id);
 }
 
 /// <summary>The patient's medical profile (blood type, allergies, conditions, emergency contact).</summary>

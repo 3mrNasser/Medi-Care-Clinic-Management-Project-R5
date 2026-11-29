@@ -13,9 +13,10 @@ public interface IAuthService
     /// <remarks>
     /// A doctor must also send <paramref name="doctor"/> (specialty from the admin's list, clinic address, fee; phone,
     /// experience and bio optional) and may send a <paramref name="photo"/>. The account waits for admin approval.
+    /// A patient must send a valid <paramref name="phoneNumber"/>.
     /// </remarks>
     Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password,
-        DoctorProfileInput? doctor = null, byte[]? photo = null);
+        DoctorProfileInput? doctor = null, byte[]? photo = null, string? phoneNumber = null);
 
     /// <summary>Checks the email and password and returns the user's role, or why login failed (wrong details, locked).</summary>
     Task<LoginResult> LoginAsync(string email, string password);

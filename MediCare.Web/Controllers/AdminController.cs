@@ -69,32 +69,39 @@ public class AdminController : Controller
 
     // ---------- Doctors ----------
     [HttpGet]
-    public async Task<IActionResult> Doctors()
+    public async Task<IActionResult> Doctors(string? q)
     {
-        var doctors = await _doctorService.GetAllAsync();
-        return View(doctors);
+        // Stats use every doctor; the table shows the ones matching the search (name, email, specialty, clinic).
+        var all = (await _doctorService.GetAllAsync()).ToList();
+        var term = q?.Trim();
+        ViewBag.Query = term;
+        ViewBag.AllDoctors = all;
+        var shown = string.IsNullOrEmpty(term) ? all : all.Where(d =>
+            new[] { d.FullName, d.Email, d.Specialty, d.ClinicAddress, d.ClinicPhone ?? "" }
+                .Any(f => f.Contains(term, StringComparison.OrdinalIgnoreCase))).ToList();
+        return View(shown);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Approve(int doctorId) => await SetApproval(doctorId, true, "Doctor approved. Patients can now find and book them.");
+    public async Task<IActionResult> Approve(int doctorId, string? q) => await SetApproval(doctorId, true, "Doctor approved. Patients can now find and book them.", q);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetDoctorBlocked(int doctorId, bool blocked)
+    public async Task<IActionResult> SetDoctorBlocked(int doctorId, bool blocked, string? q)
     {
         var result = await _adminService.SetDoctorBlockedAsync(doctorId, blocked);
         Flash(result.Success,
             blocked ? "Doctor blocked. They can't sign in, are hidden from patients, and their upcoming appointments were cancelled." : "Doctor unblocked.",
             result.Error);
-        return RedirectToAction(nameof(Doctors));
+        return RedirectToAction(nameof(Doctors), new { q });
     }
 
-    private async Task<IActionResult> SetApproval(int doctorId, bool approved, string message)
+    private async Task<IActionResult> SetApproval(int doctorId, bool approved, string message, string? q)
     {
         var result = await _doctorService.SetApprovalAsync(doctorId, approved);
         Flash(result.Success, message, result.Error);
-        return RedirectToAction(nameof(Doctors));
+        return RedirectToAction(nameof(Doctors), new { q });
     }
 
     // ---------- Patients ----------
@@ -156,6 +163,15 @@ public class AdminController : Controller
     {
         var result = await _specializations.UpdateAsync(id, name, description, isActive);
         Flash(result.Success, "Specialization saved.", result.Error);
+        return RedirectToAction(nameof(Specializations));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteSpecialization(int id)
+    {
+        var result = await _specializations.DeleteAsync(id);
+        Flash(result.Success, "Specialization deleted.", result.Error);
         return RedirectToAction(nameof(Specializations));
     }
 
