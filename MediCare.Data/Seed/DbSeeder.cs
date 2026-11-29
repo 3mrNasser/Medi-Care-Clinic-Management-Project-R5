@@ -1,4 +1,4 @@
-﻿using MediCare.Data.Context;
+using MediCare.Data.Context;
 using MediCare.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,16 +26,19 @@ public static class DbSeeder
             await context.SaveChangesAsync();
         }
 
-        // Default specializations (the admin can add, rename or hide them). Also adds any specialty doctors already use.
-        if (!await context.Specializations.AnyAsync())
+        // Default specializations, plus any specialty doctors already use. Adds only the missing ones, so it also
+        // fills a list that already had a few entries (e.g. one the admin added before seeding). Hidden ones stay hidden.
+        var defaults = new[]
         {
-            var names = new[]
-            {
-                "Cardiology", "Dermatology", "Pediatrics", "Neurology", "Orthopedics", "Ophthalmology",
-                "Internal Medicine", "Dentistry", "ENT", "Gynecology", "Psychiatry", "Urology"
-            }.Union(await context.DoctorProfiles.Where(d => d.Specialty != "").Select(d => d.Specialty).Distinct().ToListAsync(),
-                    StringComparer.OrdinalIgnoreCase);
-            context.Specializations.AddRange(names.Select(n => new Specialization { Name = n }));
+            "Cardiology", "Dermatology", "Pediatrics", "Neurology", "Orthopedics", "Ophthalmology",
+            "Internal Medicine", "Dentistry", "ENT", "Gynecology", "Psychiatry", "Urology"
+        };
+        var used = await context.DoctorProfiles.Where(d => d.Specialty != "").Select(d => d.Specialty).Distinct().ToListAsync();
+        var existing = new HashSet<string>(await context.Specializations.Select(s => s.Name).ToListAsync(), StringComparer.OrdinalIgnoreCase);
+        var missing = defaults.Union(used, StringComparer.OrdinalIgnoreCase).Where(n => !existing.Contains(n)).ToList();
+        if (missing.Count > 0)
+        {
+            context.Specializations.AddRange(missing.Select(n => new Specialization { Name = n }));
             await context.SaveChangesAsync();
         }
 
