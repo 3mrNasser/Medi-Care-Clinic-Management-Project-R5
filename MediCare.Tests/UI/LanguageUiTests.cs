@@ -1,6 +1,11 @@
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using MediCare.Web;
+using MediCare.Web.Localization;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Tests.UI;
 
@@ -91,5 +96,33 @@ public sealed partial class LanguageUiTests : IClassFixture<MediCareWebFactory>
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/", response.Headers.Location?.OriginalString);
+    }
+
+    // Notifications are saved as text. Older ones kept the sender's language for the date
+    // ("الاثنين 30 نوفمبر at 09:00"); the reader must still see one language only.
+    [Theory]
+    [InlineData("Mona Ali asked for Mon 30 Nov at 09:00. Confirm or reject it.")]
+    [InlineData("Mona Ali asked for الاثنين 30 نوفمبر at 09:00. Confirm or reject it.")]
+    public void Saved_notification_reads_in_one_language(string saved)
+    {
+        var l = _factory.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+
+        Assert.Equal("Mona Ali asked for Mon 30 Nov at 09:00. Confirm or reject it.", InCulture("en-US", () => l.Translate(saved)));
+        Assert.Equal("طلب Mona Ali موعدًا يوم الاثنين 30 نوفمبر الساعة 09:00. أكّده أو ارفضه.", InCulture("ar-EG", () => l.Translate(saved)));
+    }
+
+    private static string InCulture(string name, Func<string> action)
+    {
+        var before = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        try
+        {
+            var culture = Lang.Cultures.First(c => c.Name == name);
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = culture;
+            return action();
+        }
+        finally
+        {
+            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = before;
+        }
     }
 }

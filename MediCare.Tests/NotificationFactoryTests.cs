@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediCare.Data.Enums;
 using MediCare.Services.Notifications;
 
@@ -52,6 +53,24 @@ public class NotificationFactoryTests
     public void Unknown_type_throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => NotificationFactory.Create((NotificationType)999));
+    }
+
+    [Fact]
+    public void Message_date_is_English_even_when_the_sender_uses_Arabic()
+    {
+        var before = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo("ar-EG");
+            var message = NotificationFactory.Create(NotificationType.AppointmentBooked).Message(Ctx);
+
+            // Saved once and read later by someone who may use the other language.
+            Assert.Equal("Mona Ali asked for Tue 1 Dec at 10:30. Confirm or reject it.", message);
+        }
+        finally
+        {
+            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = before;
+        }
     }
 
     [Fact]

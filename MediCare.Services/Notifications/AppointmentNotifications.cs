@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediCare.Data.Enums;
 
 namespace MediCare.Services.Notifications;
@@ -17,7 +18,9 @@ public record AppointmentNotificationContext(
     bool PatientWantsEmail = true,
     bool PatientWantsSms = true)
 {
-    public string When => $"{Date:ddd d MMM} at {Time:HH:mm}";
+    // Always English ("Sat 29 Nov at 10:30"), whatever language the person who caused it uses: the text is saved
+    // and read later by someone else (and in emails / SMS). The site shows it in the reader's language.
+    public string When => string.Create(CultureInfo.InvariantCulture, $"{Date:ddd d MMM} at {Time:HH:mm}");
 }
 
 // One kind of appointment notification: who receives it, what it says, where it links, and which channels it uses.
