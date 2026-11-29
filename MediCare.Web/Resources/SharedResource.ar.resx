@@ -2066,4 +2066,91 @@
   <data name="Delete “{0}”? This can't be undone." xml:space="preserve">
     <value>حذف “{0}”؟ لا يمكن التراجع عن ذلك.</value>
   </data>
+  <data name="Activity log" xml:space="preserve">
+    <value>سجل النشاط</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>العملية</value>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>المستخدم</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Who did what and when." xml:space="preserve">
+    <value>من فعل ماذا ومتى.</value>
+  </data>
+  <data name="Name, email or details" xml:space="preserve">
+    <value>الاسم أو البريد أو التفاصيل</value>
+  </data>
+  <data name="No activity" xml:space="preserve">
+    <value>لا يوجد نشاط</value>
+  </data>
+  <data name="Nothing was recorded for this filter. Try a longer date range." xml:space="preserve">
+    <value>لم يُسجَّل شيء لهذا الفلتر. جرّب فترة أطول.</value>
+  </data>
+  <data name="Signed in" xml:space="preserve">
+    <value>سجّل الدخول</value>
+  </data>
+  <data name="Failed sign-in" xml:space="preserve">
+    <value>محاولة دخول فاشلة</value>
+  </data>
+  <data name="Signed up" xml:space="preserve">
+    <value>أنشأ حسابًا</value>
+  </data>
+  <data name="Reset password" xml:space="preserve">
+    <value>غيّر كلمة المرور</value>
+  </data>
+  <data name="Booked an appointment" xml:space="preserve">
+    <value>حجز موعدًا</value>
+  </data>
+  <data name="Cancelled an appointment" xml:space="preserve">
+    <value>ألغى موعدًا</value>
+  </data>
+  <data name="Rescheduled an appointment" xml:space="preserve">
+    <value>غيّر موعدًا</value>
+  </data>
+  <data name="Confirmed an appointment" xml:space="preserve">
+    <value>أكّد موعدًا</value>
+  </data>
+  <data name="Rejected an appointment" xml:space="preserve">
+    <value>رفض موعدًا</value>
+  </data>
+  <data name="Completed a visit" xml:space="preserve">
+    <value>أنهى كشفًا</value>
+  </data>
+  <data name="Marked a no-show" xml:space="preserve">
+    <value>سجّل عدم حضور</value>
+  </data>
+  <data name="Cancelled an appointment (admin)" xml:space="preserve">
+    <value>ألغى موعدًا (المسؤول)</value>
+  </data>
+  <data name="Approved a doctor" xml:space="preserve">
+    <value>وافق على طبيب</value>
+  </data>
+  <data name="Blocked a doctor" xml:space="preserve">
+    <value>حظر طبيبًا</value>
+  </data>
+  <data name="Unblocked a doctor" xml:space="preserve">
+    <value>ألغى حظر طبيب</value>
+  </data>
+  <data name="Blocked a patient" xml:space="preserve">
+    <value>حظر مريضًا</value>
+  </data>
+  <data name="Unblocked a patient" xml:space="preserve">
+    <value>ألغى حظر مريض</value>
+  </data>
+  <data name="Added a specialization" xml:space="preserve">
+    <value>أضاف تخصصًا</value>
+  </data>
+  <data name="Edited a specialization" xml:space="preserve">
+    <value>عدّل تخصصًا</value>
+  </data>
+  <data name="Deleted a specialization" xml:space="preserve">
+    <value>حذف تخصصًا</value>
+  </data>
 </root>

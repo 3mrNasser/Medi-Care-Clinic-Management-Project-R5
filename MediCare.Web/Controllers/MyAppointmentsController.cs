@@ -1,3 +1,5 @@
+using MediCare.Data.Enums;
+using MediCare.Web.Infrastructure;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Security;
 using Microsoft.AspNetCore.Authorization;
@@ -47,6 +49,7 @@ public class MyAppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentCancelled)]
     public async Task<IActionResult> Cancel(int appointmentId)
     {
         var result = await _appointmentService.CancelAsync(_currentUser.UserId!, appointmentId);
@@ -76,6 +79,7 @@ public class MyAppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentRescheduled)]
     public async Task<IActionResult> Reschedule(int appointmentId, DateOnly date, TimeOnly time)
     {
         var result = await _appointmentService.RescheduleAsync(

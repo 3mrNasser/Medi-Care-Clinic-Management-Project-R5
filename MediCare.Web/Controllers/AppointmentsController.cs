@@ -1,3 +1,4 @@
+using MediCare.Web.Infrastructure;
 using MediCare.Services.Common;
 using MediCare.Data.Enums;
 using MediCare.Services.Interfaces;
@@ -80,6 +81,7 @@ public class AppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentBooked)]
     public async Task<IActionResult> Book(int doctorId, DateOnly date, TimeOnly time, string? reason,
         AppointmentType type = AppointmentType.FirstVisit)
     {

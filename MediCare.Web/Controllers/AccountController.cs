@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using MediCare.Data.Entities;
+using MediCare.Data.Enums;
 using MediCare.Services.DTOs;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Localization;
@@ -19,10 +20,12 @@ public class AccountController : Controller
     private readonly IEmailService _emailService;
     private readonly ISpecializationService _specializations;
     private readonly IStringLocalizer<SharedResource> _l;
+    private readonly IActivityLogService _activity;
 
     public AccountController(IAuthService authService, SignInManager<ApplicationUser> signInManager, IEmailService emailService,
-        ISpecializationService specializations, IStringLocalizer<SharedResource> l)
+        ISpecializationService specializations, IStringLocalizer<SharedResource> l, IActivityLogService activity)
     {
+        _activity = activity;
         _l = l;
         _authService = authService;
         _signInManager = signInManager;
@@ -51,11 +54,13 @@ public class AccountController : Controller
         var result = await _authService.LoginAsync(model.Email, model.Password);
         if (!result.Succeeded || result.User == null)
         {
+            await _activity.LogAsync(null, model.Email, null, ActivityAction.SignInFailed, null);
             ModelState.AddModelError(string.Empty, _l.Translate(result.Error ?? "Invalid email or password."));
             return View(model);
         }
 
         await _signInManager.SignInAsync(result.User, isPersistent: false);
+        await _activity.LogAsync(result.User.Id, result.User.FullName, result.Role, ActivityAction.SignedIn, null);
 
         // Only local URLs are allowed (open redirect protection).
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -129,6 +134,7 @@ public class AccountController : Controller
             var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password, doctor, photo, isDoctor ? null : model.PhoneNumber);
             if (result.Succeeded)
             {
+                await _activity.LogAsync(null, model.FullName, isDoctor ? "Doctor" : "Patient", ActivityAction.SignedUp, model.Email.Trim());
                 TempData["Success"] = model.Role?.Equals("Doctor", StringComparison.OrdinalIgnoreCase) == true
                     ? "Account created. You can log in now; patients will find you once an admin approves your profile."
                     : "Account created. Log in to continue.";
@@ -238,6 +244,7 @@ public class AccountController : Controller
 
         TempData.Remove(ResetEmailKey);
         TempData.Remove(ResetTokenKey);
+        await _activity.LogAsync(null, email, null, ActivityAction.PasswordReset, null);
         TempData["Success"] = "Your password was changed. Log in with the new password.";
         return RedirectToAction(nameof(Login));
     }
@@ -306,6 +313,7 @@ public class AccountController : Controller
             await _signInManager.UserManager.AddLoginAsync(result.User, info);
 
         await _signInManager.SignInAsync(result.User, isPersistent: false);
+        await _activity.LogAsync(result.User.Id, result.User.FullName, result.Role, ActivityAction.SignedIn, "Google");
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             return Redirect(returnUrl);

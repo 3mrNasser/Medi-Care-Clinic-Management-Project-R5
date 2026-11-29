@@ -28,6 +28,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
     public DbSet<DoctorPhoto> DoctorPhotos => Set<DoctorPhoto>();
     public DbSet<DoctorReview> DoctorReviews => Set<DoctorReview>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+    public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -64,6 +65,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
                 .HasForeignKey(r => r.DoctorProfileId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne(r => r.Patient).WithMany()
                 .HasForeignKey(r => r.PatientId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<ActivityLog>(e =>
+        {
+            e.Property(l => l.UserId).HasMaxLength(450);
+            e.Property(l => l.UserName).HasMaxLength(256);
+            e.Property(l => l.Role).HasMaxLength(20);
+            e.Property(l => l.Action).HasConversion<string>().HasMaxLength(50);
+            e.Property(l => l.Subject).HasMaxLength(500);
+            e.HasIndex(l => l.CreatedAtUtc);
         });
 
         builder.Entity<AvailabilitySlot>(e =>

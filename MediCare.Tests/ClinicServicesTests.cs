@@ -200,6 +200,27 @@ public sealed class ClinicServicesTests : IDisposable
     }
 
     [Fact]
+    public async Task Activity_log_is_written_and_filtered()
+    {
+        var log = new ActivityLogService(_uow, NullLogger<ActivityLogService>.Instance);
+        await _appointments.BookAsync(PatientId, _doctorId, _day, new TimeOnly(9, 0), null);
+        var id = _db.Appointments.AsNoTracking().Single().Id;
+
+        await log.LogAsync(PatientId, "Mona Ali", "Patient", ActivityAction.AppointmentBooked, await log.DescribeAppointmentAsync(id));
+        await log.LogAsync(null, "someone@x.com", null, ActivityAction.SignInFailed, null);
+
+        var today = MediCare.Services.Common.ClinicClock.Today;
+        var all = await log.GetAsync(null, today, today, null);
+        Assert.Equal(2, all.Count);
+        Assert.Equal(ActivityAction.SignInFailed, all[0].Action); // newest first
+        Assert.Contains($"{_day:yyyy-MM-dd} 09:00", all[1].Subject);
+
+        Assert.Single(await log.GetAsync(ActivityAction.AppointmentBooked, today, today, null));
+        Assert.Single(await log.GetAsync(null, today, today, "someone"));
+        Assert.Empty(await log.GetAsync(null, today.AddDays(-10), today.AddDays(-5), null));
+    }
+
+    [Fact]
     public async Task Only_unused_specializations_can_be_deleted()
     {
         Assert.True((await _specializations.AddAsync("Test", null)).Success);

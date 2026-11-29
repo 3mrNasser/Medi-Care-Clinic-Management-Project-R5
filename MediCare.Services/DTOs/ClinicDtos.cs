@@ -112,3 +112,14 @@ public class MonthStat
 }
 
 public record NameValue(string Name, decimal Value);
+
+public class ActivityLogDto
+{
+    public long Id { get; set; }
+    /// <summary>Egypt time.</summary>
+    public DateTime When { get; set; }
+    public string UserName { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public ActivityAction Action { get; set; }
+    public string? Subject { get; set; }
+}
