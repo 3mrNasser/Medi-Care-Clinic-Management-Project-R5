@@ -1,4 +1,4 @@
-﻿@model IEnumerable<TimeOnly>
+@model IEnumerable<TimeOnly>
 @* Booking — GET /Appointments/Book?doctorId=&date=yyyy-MM-dd, POST Appointments/Book (doctorId, date, time, reason).
    Changing the date reloads the free times from GET /Appointments/AvailableTimes (JSON) without a page reload;
    without JavaScript the date form falls back to a normal GET. *@
@@ -90,6 +90,52 @@
     <aside class="vt-card">
         <h2 class="vt-card__title">Your doctor</h2>
         <partial name="_VtDoctorSummary" model="ViewBag.Doctor as MediCare.Services.DTOs.DoctorDto" />
+        @if (doctor is not null)
+        {
+            <div class="vt-doc-about">
+                @if (!string.IsNullOrWhiteSpace(doctor.Bio))
+                {
+                    <p>@doctor.Bio</p>
+                }
+                <div class="vt-doc-about__facts">
+                    <partial name="_VtStars" model="doctor" />
+                    @if (doctor.YearsOfExperience is > 0)
+                    {
+                        <span><partial name="_VtIcon" model='"reward:15"' /> @doctor.YearsOfExperience @(doctor.YearsOfExperience == 1 ? "year" : "years") of experience</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(doctor.ClinicPhone))
+                    {
+                        <span><partial name="_VtIcon" model='"consult:15"' /> <a href="tel:@doctor.ClinicPhone">@doctor.ClinicPhone</a></span>
+                    }
+                </div>
+            </div>
+        }
+
+        @{ var reviews = ViewBag.Reviews as IReadOnlyList<MediCare.Services.DTOs.ReviewDto> ?? Array.Empty<MediCare.Services.DTOs.ReviewDto>(); }
+        <h2 class="vt-card__title vt-mt-lg">What patients say</h2>
+        @if (reviews.Count == 0)
+        {
+            <p class="vt-muted">No reviews yet. Patients can rate a visit after it's completed.</p>
+        }
+        else
+        {
+            <ul class="vt-reviews">
+                @foreach (var r in reviews)
+                {
+                    <li class="vt-review">
+                        <div class="vt-review__head">
+                            <span><span class="vt-stars__icon" aria-label="@r.Rating out of 5">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span> <strong>@r.PatientName</strong></span>
+                            <span class="vt-review__date">@r.CreatedAtUtc.ToString("d MMM yyyy")</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(r.Comment))
+                        {
+                            <p>@r.Comment</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
         <h2 class="vt-card__title vt-mt-lg">Before you book</h2>
         <div class="vt-list">
             <div class="vt-note"><partial name="_VtIcon" model='"clock:18"' /><span>Each appointment is 30 minutes.</span></div>

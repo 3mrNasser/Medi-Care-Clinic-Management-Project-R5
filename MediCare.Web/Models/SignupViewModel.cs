@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace MediCare.Web.Models;
 
@@ -22,4 +23,13 @@ public class SignupViewModel
     [Required(ErrorMessage = "Please confirm your password.")]
     [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    // Doctor sign-up only (checked in AuthService, so a patient form doesn't need them).
+    public string? Specialty { get; set; }
+    public string? ClinicAddress { get; set; }
+    public decimal? ConsultationFee { get; set; }
+    public string? ClinicPhone { get; set; }
+    public int? YearsOfExperience { get; set; }
+    public string? Bio { get; set; }
+    public IFormFile? Photo { get; set; }
 }

@@ -1,3 +1,5 @@
+using MediCare.Services.Common;
+using MediCare.Services.DTOs;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Security;
 using Microsoft.AspNetCore.Authorization;
@@ -5,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
-// The signed-in doctor completes / edits their profile (specialty, clinic address, fee).
+// The signed-in doctor edits their profile (specialty, clinic, fee, phone, experience, bio) and photo.
 // A new doctor is hidden from patients until the profile is complete and an admin approves it.
 [Authorize(Roles = "Doctor")]
 public class DoctorProfileController : Controller
@@ -42,8 +44,9 @@ public class DoctorProfileController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save(string specialty, string clinicAddress, decimal consultationFee)
+    public async Task<IActionResult> Save(DoctorProfileInput input)
     {
+        var specialty = input.Specialty;
         var doctorId = await _currentUser.GetDoctorIdAsync();
         if (doctorId is null)
             return Forbid();
@@ -57,12 +60,51 @@ public class DoctorProfileController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var result = await _doctorService.UpdateProfileAsync(doctorId.Value, specialty!, clinicAddress, consultationFee);
+        var result = await _doctorService.UpdateProfileAsync(doctorId.Value, input);
         if (result.Success)
             TempData["Success"] = "Profile saved.";
         else
             TempData["Error"] = result.Error;
 
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<IActionResult> UploadPhoto(IFormFile? photo)
+    {
+        var doctorId = await _currentUser.GetDoctorIdAsync();
+        if (doctorId is null)
+            return Forbid();
+
+        if (photo is null || photo.Length == 0)
+            TempData["Error"] = "Choose a photo to upload.";
+        else if (photo.Length > DoctorProfileRules.MaxPhotoBytes)
+            TempData["Error"] = "The photo must be 2 MB or smaller.";
+        else
+        {
+            using var ms = new MemoryStream();
+            await photo.CopyToAsync(ms);
+            var result = await _doctorService.SetPhotoAsync(doctorId.Value, ms.ToArray());
+            if (result.Success)
+                TempData["Success"] = "Photo updated.";
+            else
+                TempData["Error"] = result.Error;
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemovePhoto()
+    {
+        var doctorId = await _currentUser.GetDoctorIdAsync();
+        if (doctorId is null)
+            return Forbid();
+
+        await _doctorService.RemovePhotoAsync(doctorId.Value);
+        TempData["Success"] = "Photo removed.";
         return RedirectToAction(nameof(Index));
     }
 }

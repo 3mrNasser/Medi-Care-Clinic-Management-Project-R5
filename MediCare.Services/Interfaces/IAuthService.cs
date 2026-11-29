@@ -1,4 +1,4 @@
-﻿using MediCare.Services.DTOs;
+using MediCare.Services.DTOs;
 
 namespace MediCare.Services.Interfaces;
 
@@ -10,7 +10,12 @@ public interface IAuthService
     /// <param name="fullName">Display name.</param>
     /// <param name="email">Email, also used as the user name.</param>
     /// <param name="password">Password; checked against the Identity password rules.</param>
-    Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password);
+    /// <remarks>
+    /// A doctor must also send <paramref name="doctor"/> (specialty from the admin's list, clinic address, fee; phone,
+    /// experience and bio optional) and may send a <paramref name="photo"/>. The account waits for admin approval.
+    /// </remarks>
+    Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password,
+        DoctorProfileInput? doctor = null, byte[]? photo = null);
 
     /// <summary>Checks the email and password and returns the user's role, or why login failed (wrong details, locked).</summary>
     Task<LoginResult> LoginAsync(string email, string password);

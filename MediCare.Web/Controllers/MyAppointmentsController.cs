@@ -1,4 +1,4 @@
-﻿using MediCare.Services.Interfaces;
+using MediCare.Services.Interfaces;
 using MediCare.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,21 +10,39 @@ public class MyAppointmentsController : Controller
     private readonly IAppointmentService _appointmentService;
     private readonly IDoctorService _doctorService;
     private readonly ICurrentUser _currentUser;
+    private readonly IReviewService _reviewService;
 
     public MyAppointmentsController(
         IAppointmentService appointmentService,
         IDoctorService doctorService,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser,
+        IReviewService reviewService)
     {
         _appointmentService = appointmentService;
         _doctorService = doctorService;
         _currentUser = currentUser;
+        _reviewService = reviewService;
     }
 
     public async Task<IActionResult> Index()
     {
         var appointments = await _appointmentService.GetPatientAppointmentsAsync(_currentUser.UserId!);
+        ViewBag.Ratings = await _reviewService.GetPatientRatingsAsync(_currentUser.UserId!);
         return View(appointments);
+    }
+
+    // Rate a completed visit (1-5 stars + optional comment). Once per appointment.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Rate(int appointmentId, int rating, string? comment)
+    {
+        var result = await _reviewService.AddAsync(_currentUser.UserId!, appointmentId, rating, comment);
+        if (result.Success)
+            TempData["Success"] = "Thanks! Your rating was saved.";
+        else
+            TempData["Error"] = result.Error;
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]

@@ -14,11 +14,6 @@
     var count = Model.Count();
     var hasFilter = !string.IsNullOrWhiteSpace(specialty) || !string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(location) || date is not null;
 
-    static string Initials(string fullName)
-    {
-        var parts = fullName.Replace("Dr.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
-    }
 }
 
 <header class="vt-page-head">
@@ -88,13 +83,18 @@ else
         {
             <article class="vt-doctor-card">
                 <div class="vt-doctor-card__top">
-                    <span class="vt-initials" aria-hidden="true">@Initials(d.FullName)</span>
+                    <partial name="_VtDoctorAvatar" model='(d, "vt-initials")' />
                     <div>
                         <span class="vt-eyebrow">@d.Specialty</span>
                         <h2 class="vt-doctor-card__name">@d.FullName</h2>
+                        <partial name="_VtStars" model="d" />
                     </div>
                 </div>
                 <span class="vt-doctor-card__meta"><partial name="_VtIcon" model='"pin:16"' /> @d.ClinicAddress</span>
+                @if (d.YearsOfExperience is > 0)
+                {
+                    <span class="vt-doctor-card__meta"><partial name="_VtIcon" model='"reward:16"' /> @d.YearsOfExperience @(d.YearsOfExperience == 1 ? "year" : "years") of experience</span>
+                }
                 <div class="vt-doctor-card__foot">
                     <span class="vt-fee">Consultation fee<strong>EGP @d.ConsultationFee.ToString("0.##")</strong></span>
                     <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@d.Id"

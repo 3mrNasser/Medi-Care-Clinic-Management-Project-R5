@@ -1,4 +1,4 @@
-﻿using MediCare.Data.Entities;
+using MediCare.Data.Entities;
 using MediCare.Data.Enums;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +22,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<PatientProfile> PatientProfiles => Set<PatientProfile>();
     public DbSet<MedicalDocument> MedicalDocuments => Set<MedicalDocument>();
     public DbSet<DoctorTimeOff> DoctorTimeOffs => Set<DoctorTimeOff>();
+    public DbSet<DoctorPhoto> DoctorPhotos => Set<DoctorPhoto>();
+    public DbSet<DoctorReview> DoctorReviews => Set<DoctorReview>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -34,6 +36,30 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.Property(d => d.ConsultationFee).HasPrecision(18, 2);
             e.HasIndex(d => d.Specialty);
             e.HasIndex(d => d.UserId).IsUnique();
+            e.Property(d => d.Bio).HasMaxLength(1000);
+            e.Property(d => d.ClinicPhone).HasMaxLength(30);
+        });
+
+        builder.Entity<DoctorPhoto>(e =>
+        {
+            e.HasKey(p => p.DoctorProfileId);
+            e.Property(p => p.ContentType).HasMaxLength(50);
+            e.HasOne(p => p.DoctorProfile).WithOne()
+                .HasForeignKey<DoctorPhoto>(p => p.DoctorProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DoctorReview>(e =>
+        {
+            e.Property(r => r.Comment).HasMaxLength(500);
+            e.HasIndex(r => r.AppointmentId).IsUnique();
+            e.HasIndex(r => r.DoctorProfileId);
+            // Only the appointment cascades; the other two would give SQL Server multiple cascade paths.
+            e.HasOne(r => r.Appointment).WithMany()
+                .HasForeignKey(r => r.AppointmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.DoctorProfile).WithMany()
+                .HasForeignKey(r => r.DoctorProfileId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(r => r.Patient).WithMany()
+                .HasForeignKey(r => r.PatientId).OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<AvailabilitySlot>(e =>

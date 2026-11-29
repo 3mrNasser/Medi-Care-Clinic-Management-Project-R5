@@ -1,0 +1,14 @@
+@model MediCare.Services.DTOs.DoctorDto
+@* Average rating: "★ 4.6 (12)", or "New" when nobody has rated yet. *@
+@if (Model.AverageRating is { } avg)
+{
+    <span class="vt-stars" title="@avg.ToString("0.0") out of 5 from @Model.ReviewCount @(Model.ReviewCount == 1 ? "review" : "reviews")">
+        <span class="vt-stars__icon" aria-hidden="true">★</span>
+        @avg.ToString("0.0")
+        <span class="vt-stars__count">(@Model.ReviewCount)</span>
+    </span>
+}
+else
+{
+    <span class="vt-stars vt-stars--new"><span class="vt-stars__icon" aria-hidden="true">☆</span> New</span>
+}

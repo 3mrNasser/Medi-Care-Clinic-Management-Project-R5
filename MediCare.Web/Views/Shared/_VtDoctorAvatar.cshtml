@@ -1,0 +1,16 @@
+@model (MediCare.Services.DTOs.DoctorDto Doctor, string CssClass)
+@* Doctor photo (served by Doctors/Photo) or initials when there is none.
+   <partial name="_VtDoctorAvatar" model='(doctor, "vt-initials")' /> *@
+@{
+    var d = Model.Doctor;
+}
+@if (d.HasPhoto)
+{
+    <img class="@Model.CssClass vt-avatar-img" src="@Url.Action("Photo", "Doctors", new { id = d.Id, v = d.PhotoVersion })" alt="" loading="lazy" />
+}
+else
+{
+    var initials = string.Concat(d.FullName.Replace("Dr.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                 .Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    <span class="@Model.CssClass" aria-hidden="true">@initials</span>
+}

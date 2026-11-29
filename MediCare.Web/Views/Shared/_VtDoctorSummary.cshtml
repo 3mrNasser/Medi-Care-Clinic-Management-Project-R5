@@ -2,10 +2,8 @@
 @* Who is being booked: name, specialty, clinic and fee. Used on Appointments/Book and MyAppointments/Reschedule. *@
 @if (Model is not null)
 {
-    var initials = string.Concat(Model.FullName.Replace("Dr.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                                       .Take(2).Select(p => char.ToUpperInvariant(p[0])));
     <div class="vt-doc-summary">
-        <span class="vt-doc-summary__avatar" aria-hidden="true">@initials</span>
+        <partial name="_VtDoctorAvatar" model='(Model, "vt-doc-summary__avatar")' />
         <div class="vt-doc-summary__text">
             <strong class="vt-doc-summary__name">@Model.FullName</strong>
             @if (!string.IsNullOrWhiteSpace(Model.Specialty))

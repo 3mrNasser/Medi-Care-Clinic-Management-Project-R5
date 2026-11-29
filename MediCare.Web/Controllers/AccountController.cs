@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using MediCare.Data.Entities;
+using MediCare.Services.DTOs;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Models;
 using Microsoft.AspNetCore.Identity;
@@ -14,12 +15,15 @@ public class AccountController : Controller
     private readonly IAuthService _authService;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IEmailService _emailService;
+    private readonly ISpecializationService _specializations;
 
-    public AccountController(IAuthService authService, SignInManager<ApplicationUser> signInManager, IEmailService emailService)
+    public AccountController(IAuthService authService, SignInManager<ApplicationUser> signInManager, IEmailService emailService,
+        ISpecializationService specializations)
     {
         _authService = authService;
         _signInManager = signInManager;
         _emailService = emailService;
+        _specializations = specializations;
     }
 
     [HttpGet]
@@ -77,19 +81,52 @@ public class AccountController : Controller
     public IActionResult AccessDenied() => View();
 
     [HttpGet]
-    public IActionResult Signup() => View();
+    public async Task<IActionResult> Signup()
+    {
+        ViewBag.Specialties = await _specializations.GetActiveNamesAsync();
+        return View();
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(5 * 1024 * 1024)] // the photo is up to 2 MB; the rest of the form is small
     public async Task<IActionResult> Signup(SignupViewModel model)
     {
+        ViewBag.Specialties = await _specializations.GetActiveNamesAsync();
         if (ModelState.IsValid)
         {
-            var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password);
+            var isDoctor = model.Role?.Equals("Doctor", StringComparison.OrdinalIgnoreCase) == true;
+            DoctorProfileInput? doctor = null;
+            byte[]? photo = null;
+            if (isDoctor)
+            {
+                doctor = new DoctorProfileInput
+                {
+                    Specialty = model.Specialty ?? "",
+                    ClinicAddress = model.ClinicAddress ?? "",
+                    ConsultationFee = model.ConsultationFee ?? 0,
+                    ClinicPhone = model.ClinicPhone,
+                    YearsOfExperience = model.YearsOfExperience,
+                    Bio = model.Bio
+                };
+                if (model.Photo is { Length: > 0 } file)
+                {
+                    if (file.Length > MediCare.Services.Common.DoctorProfileRules.MaxPhotoBytes)
+                    {
+                        ModelState.AddModelError("Photo", "The photo must be 2 MB or smaller.");
+                        return View(model);
+                    }
+                    using var ms = new MemoryStream();
+                    await file.CopyToAsync(ms);
+                    photo = ms.ToArray();
+                }
+            }
+
+            var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password, doctor, photo);
             if (result.Succeeded)
             {
                 TempData["Success"] = model.Role?.Equals("Doctor", StringComparison.OrdinalIgnoreCase) == true
-                    ? "Account created. Log in and complete your doctor profile; an admin will approve it."
+                    ? "Account created. You can log in now; patients will find you once an admin approves your profile."
                     : "Account created. Log in to continue.";
                 return RedirectToAction(nameof(Login));
             }

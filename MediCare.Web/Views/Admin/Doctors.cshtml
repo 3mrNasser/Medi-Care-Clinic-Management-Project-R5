@@ -41,17 +41,30 @@ else
         <div class="vt-table-wrap">
             <table class="vt-table">
                 <thead>
-                    <tr><th>Doctor</th><th>Specialty</th><th>Clinic</th><th>Fee</th><th>Status</th><th><span class="vt-sr-only">Actions</span></th></tr>
+                    <tr><th>Doctor</th><th>Specialty</th><th>Clinic</th><th>Fee</th><th>Rating</th><th>Status</th><th><span class="vt-sr-only">Actions</span></th></tr>
                 </thead>
                 <tbody>
                     @foreach (var d in list)
                     {
                         var complete = !string.IsNullOrWhiteSpace(d.Specialty) && !string.IsNullOrWhiteSpace(d.ClinicAddress);
                         <tr>
-                            <td><strong>@d.FullName</strong><br /><span class="vt-muted">@d.Email</span></td>
+                            <td>
+                                <div class="vt-admin-doc">
+                                    <partial name="_VtDoctorAvatar" model='(d, "vt-doc-summary__avatar")' />
+                                    <span><strong>@d.FullName</strong><br /><span class="vt-muted">@d.Email</span>
+                                        @if (d.YearsOfExperience is > 0) { <br /><span class="vt-muted">@d.YearsOfExperience yrs experience</span> }
+                                        @if (!string.IsNullOrWhiteSpace(d.ClinicPhone)) { <br /><span class="vt-muted">@d.ClinicPhone</span> }
+                                    </span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(d.Bio))
+                                {
+                                    <details class="vt-admin-doc__bio"><summary>About</summary>@d.Bio</details>
+                                }
+                            </td>
                             <td>@(string.IsNullOrWhiteSpace(d.Specialty) ? "—" : d.Specialty)</td>
                             <td>@(string.IsNullOrWhiteSpace(d.ClinicAddress) ? "—" : d.ClinicAddress)</td>
                             <td>@d.ConsultationFee.ToString("0") EGP</td>
+                            <td><partial name="_VtStars" model="d" /></td>
                             <td>
                                 @if (d.IsApproved)
                                 {

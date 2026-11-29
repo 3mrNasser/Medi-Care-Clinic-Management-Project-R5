@@ -13,15 +13,18 @@ public class AppointmentsController : Controller
     private readonly IAppointmentService _appointmentService;
     private readonly IDoctorService _doctorService;
     private readonly ICurrentUser _currentUser;
+    private readonly IReviewService _reviewService;
 
     public AppointmentsController(
         IAppointmentService appointmentService,
         IDoctorService doctorService,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser,
+        IReviewService reviewService)
     {
         _appointmentService = appointmentService;
         _doctorService = doctorService;
         _currentUser = currentUser;
+        _reviewService = reviewService;
     }
 
     [HttpGet]
@@ -46,6 +49,7 @@ public class AppointmentsController : Controller
         ViewBag.Doctor = doctor;
         ViewBag.DoctorId = doctorId;
         ViewBag.Date = selected;
+        ViewBag.Reviews = await _reviewService.GetForDoctorAsync(doctorId, take: 5);
 
         var times = await _appointmentService.GetAvailableTimesAsync(doctorId, selected);
         return View(times);
