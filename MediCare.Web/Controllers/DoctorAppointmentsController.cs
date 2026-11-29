@@ -1,4 +1,5 @@
-﻿using MediCare.Data.Enums;
+﻿using MediCare.Web.Infrastructure;
+using MediCare.Data.Enums;
 using MediCare.Services.Common;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Security;
@@ -63,6 +64,7 @@ public class DoctorAppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentConfirmed)]
     public async Task<IActionResult> Confirm(int appointmentId)
     {
         var doctorId = await _currentUser.GetDoctorIdAsync();
@@ -78,6 +80,7 @@ public class DoctorAppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentRejected)]
     public async Task<IActionResult> Reject(int appointmentId)
     {
         var doctorId = await _currentUser.GetDoctorIdAsync();
@@ -93,6 +96,7 @@ public class DoctorAppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentCompleted)]
     public async Task<IActionResult> Complete(int appointmentId)
     {
         var doctorId = await _currentUser.GetDoctorIdAsync();
@@ -108,6 +112,7 @@ public class DoctorAppointmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentNoShow)]
     public async Task<IActionResult> NoShow(int appointmentId)
     {
         var doctorId = await _currentUser.GetDoctorIdAsync();

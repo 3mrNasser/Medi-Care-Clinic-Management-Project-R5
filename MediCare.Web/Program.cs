@@ -113,6 +113,7 @@ builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
 builder.Services.AddScoped<ITimeOffService, TimeOffService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community; // free for student / non-commercial use
 
 var app = builder.Build();

@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MediCare.Web.Controllers;
 
 // Admin: analytics dashboard (+ PDF/Excel export), doctors (approval), patients (lock / unlock),
-// all appointments (filter / cancel) and specializations.
+// all appointments (filter / cancel), specializations and the activity log.
 [Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
@@ -20,10 +20,13 @@ public class AdminController : Controller
     private readonly ISpecializationService _specializations;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IActivityLogService _activityLog;
 
     public AdminController(IDoctorService doctorService, IAdminService adminService, IReportService reportService,
-        ISpecializationService specializations, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        ISpecializationService specializations, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
+        IActivityLogService activityLog)
     {
+        _activityLog = activityLog;
         _userManager = userManager;
         _signInManager = signInManager;
         _doctorService = doctorService;
@@ -84,10 +87,12 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.DoctorApproved)]
     public async Task<IActionResult> Approve(int doctorId, string? q) => await SetApproval(doctorId, true, "Doctor approved. Patients can now find and book them.", q);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.DoctorBlocked, Flag = "blocked", OffAction = ActivityAction.DoctorUnblocked)]
     public async Task<IActionResult> SetDoctorBlocked(int doctorId, bool blocked, string? q)
     {
         var result = await _adminService.SetDoctorBlockedAsync(doctorId, blocked);
@@ -114,6 +119,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.PatientBlocked, Flag = "locked", OffAction = ActivityAction.PatientUnblocked)]
     public async Task<IActionResult> SetPatientLocked(string patientId, bool locked, string? q)
     {
         var result = await _adminService.SetPatientLockedAsync(patientId, locked);
@@ -134,6 +140,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.AppointmentCancelledByAdmin)]
     public async Task<IActionResult> CancelAppointment(int appointmentId, string? returnUrl)
     {
         var result = await _adminService.CancelAppointmentAsync(appointmentId);
@@ -144,12 +151,28 @@ public class AdminController : Controller
             : RedirectToAction(nameof(Appointments));
     }
 
+    // ---------- Activity log ----------
+    [HttpGet]
+    public async Task<IActionResult> Activity(ActivityAction? type, DateOnly? from, DateOnly? to, string? q)
+    {
+        // Default: the last 7 days (Egypt time).
+        var t = to ?? ClinicClock.Today;
+        var f = from ?? t.AddDays(-6);
+        if (f > t) (f, t) = (t, f);
+        ViewBag.Type = type; // not "action": that name is taken by MVC routing
+        ViewBag.From = f;
+        ViewBag.To = t;
+        ViewBag.Query = q;
+        return View(await _activityLog.GetAsync(type, f, t, q));
+    }
+
     // ---------- Specializations ----------
     [HttpGet]
     public async Task<IActionResult> Specializations() => View(await _specializations.GetAllAsync(includeHidden: true));
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.SpecializationAdded)]
     public async Task<IActionResult> AddSpecialization(string name, string? description)
     {
         var result = await _specializations.AddAsync(name, description);
@@ -159,6 +182,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.SpecializationUpdated)]
     public async Task<IActionResult> UpdateSpecialization(int id, string name, string? description, bool isActive)
     {
         var result = await _specializations.UpdateAsync(id, name, description, isActive);
@@ -168,6 +192,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [LogActivity(ActivityAction.SpecializationDeleted)]
     public async Task<IActionResult> DeleteSpecialization(int id)
     {
         var result = await _specializations.DeleteAsync(id);

@@ -14,6 +14,14 @@ public static class ClinicClock
     /// <summary>Today's date in Egypt.</summary>
     public static DateOnly Today => DateOnly.FromDateTime(Now);
 
+    /// <summary>A stored UTC time shown in Egypt time.</summary>
+    public static DateTime ToClinicTime(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone);
+
+    /// <summary>An Egypt date and time converted to UTC (e.g. to filter UTC timestamps by an Egypt day).</summary>
+    public static DateTime ToUtc(DateTime clinicTime) =>
+        TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(clinicTime, DateTimeKind.Unspecified), Zone);
+
     private static TimeZoneInfo FindZone()
     {
         foreach (var id in new[] { "Africa/Cairo", "Egypt Standard Time" })

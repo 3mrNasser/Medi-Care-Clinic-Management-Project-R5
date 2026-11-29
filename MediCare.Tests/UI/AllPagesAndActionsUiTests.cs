@@ -355,6 +355,20 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
             && n.Type == NotificationType.AppointmentCancelledByClinic)));
         AssertSaved(await PostFormAsync(admin, "/Admin/SetDoctorBlocked", token, ("doctorId", _factory.DoctorId.ToString()), ("blocked", "false")), "Unblock booked doctor");
         Assert.True(WithDb(db => db.DoctorProfiles.Single(d => d.Id == _factory.DoctorId).IsApproved));
+
+        // Everything above is in the activity log, with who did it and to what.
+        var log = await admin.GetStringAsync("/Admin/Activity");
+        Assert.Contains("Signed in", log);
+        Assert.Contains("Booked an appointment", log);
+        Assert.Contains("Blocked a doctor", log);
+        Assert.Contains("Unblocked a doctor", log);
+        Assert.Contains("Added a specialization", log);
+        Assert.Contains("Dr. Ahmed Hassan", log);
+        Assert.True(WithDb(db => db.ActivityLogs.Any(l => l.Action == ActivityAction.DoctorBlocked
+            && l.Role == "Admin" && l.Subject == "Dr. Ahmed Hassan")));
+        Assert.Contains("Blocked a doctor", await admin.GetStringAsync("/Admin/Activity?type=DoctorBlocked"));
+        Assert.DoesNotContain("vt-badge--completed\">Signed in</span>", await admin.GetStringAsync("/Admin/Activity?type=DoctorBlocked"));
+        Assert.Contains("vt-badge--completed\">Signed in</span>", log);
     }
 
     [Fact]

@@ -34,6 +34,8 @@ public interface IUnitOfWork
     IGenericRepository<DoctorReview> Reviews { get; }
     /// <summary>Identity users (read-only use; accounts are changed through <c>UserManager</c>).</summary>
     IGenericRepository<ApplicationUser> Users { get; }
+    /// <summary>The admin's activity log (who did what, when).</summary>
+    IGenericRepository<ActivityLog> ActivityLogs { get; }
 
     /// <summary>Saves every pending change in one transaction and returns the number of rows written.</summary>
     Task<int> SaveChangesAsync();

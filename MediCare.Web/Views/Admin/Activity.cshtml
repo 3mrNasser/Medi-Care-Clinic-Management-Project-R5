@@ -1,0 +1,111 @@
+@using MediCare.Data.Enums
+@model IReadOnlyList<MediCare.Services.DTOs.ActivityLogDto>
+@* Admin: activity log — GET /Admin/Activity?type=&from=&to=&q=. Who did what and when (Egypt time), newest first, up to 500 lines.
+   Lines are written by [LogActivity] on controller actions and by AccountController (sign-in, sign-up, password reset). *@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Activity log";
+    ViewData["ActiveNav"] = "AdminActivity";
+    ViewData["SidebarRole"] = "Admin";
+    var type = ViewBag.Type as ActivityAction?;
+    var from = (DateOnly)ViewBag.From;
+    var to = (DateOnly)ViewBag.To;
+    var q = ViewBag.Query as string;
+
+    // Label and badge colour for each action (labels are translated through the shared resources).
+    (string Label, string Badge) Info(ActivityAction a) => a switch
+    {
+        ActivityAction.SignedIn => ("Signed in", "completed"),
+        ActivityAction.SignInFailed => ("Failed sign-in", "noshow"),
+        ActivityAction.SignedUp => ("Signed up", "confirmed"),
+        ActivityAction.PasswordReset => ("Reset password", "pending"),
+        ActivityAction.AppointmentBooked => ("Booked an appointment", "pending"),
+        ActivityAction.AppointmentCancelled => ("Cancelled an appointment", "cancelled"),
+        ActivityAction.AppointmentRescheduled => ("Rescheduled an appointment", "pending"),
+        ActivityAction.AppointmentConfirmed => ("Confirmed an appointment", "confirmed"),
+        ActivityAction.AppointmentRejected => ("Rejected an appointment", "rejected"),
+        ActivityAction.AppointmentCompleted => ("Completed a visit", "completed"),
+        ActivityAction.AppointmentNoShow => ("Marked a no-show", "noshow"),
+        ActivityAction.AppointmentCancelledByAdmin => ("Cancelled an appointment (admin)", "cancelled"),
+        ActivityAction.DoctorApproved => ("Approved a doctor", "confirmed"),
+        ActivityAction.DoctorBlocked => ("Blocked a doctor", "rejected"),
+        ActivityAction.DoctorUnblocked => ("Unblocked a doctor", "completed"),
+        ActivityAction.PatientBlocked => ("Blocked a patient", "rejected"),
+        ActivityAction.PatientUnblocked => ("Unblocked a patient", "completed"),
+        ActivityAction.SpecializationAdded => ("Added a specialization", "confirmed"),
+        ActivityAction.SpecializationUpdated => ("Edited a specialization", "pending"),
+        ActivityAction.SpecializationDeleted => ("Deleted a specialization", "cancelled"),
+        _ => (a.ToString(), "pending")
+    };
+}
+
+<header class="vt-page-head">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
+        <partial name="_VtIcon" model='"menu"' />
+    </button>
+    <div class="vt-page-head__text">
+        <h1 class="vt-page-title">@L["Activity log"]</h1>
+        <p class="vt-page-sub">@L["Who did what and when."] @(Model.Count == 1 ? L["1 result"] : L["{0} results", Model.Count])</p>
+    </div>
+</header>
+
+<partial name="_VtAlerts" />
+
+<form method="get" asp-action="Activity" class="vt-toolbar">
+    <div class="vt-field">
+        <label class="vt-label vt-label--sm" for="type">@L["Action"]</label>
+        <select class="vt-input vt-input--sm" id="type" name="type">
+            <option value="">@L["All"]</option>
+            @foreach (var a in Enum.GetValues<ActivityAction>())
+            {
+                <option value="@a" selected="@(type == a)">@L[Info(a).Label]</option>
+            }
+        </select>
+    </div>
+    <div class="vt-field">
+        <label class="vt-label vt-label--sm" for="from">@L["From"]</label>
+        <input class="vt-input vt-input--sm" id="from" name="from" type="date" value="@from.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="vt-field">
+        <label class="vt-label vt-label--sm" for="to">@L["To"]</label>
+        <input class="vt-input vt-input--sm" id="to" name="to" type="date" value="@to.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="vt-field vt-field--grow">
+        <label class="vt-label vt-label--sm" for="q">@L["Search"]</label>
+        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" placeholder="@L["Name, email or details"]" />
+    </div>
+    <div class="vt-field" style="flex:0 0 auto">
+        <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm">@L["Filter"]</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <section class="vt-empty">
+        <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"history:30"' /></span>
+        <h2 class="vt-empty__title">@L["No activity"]</h2>
+        <p class="vt-empty__text">@L["Nothing was recorded for this filter. Try a longer date range."]</p>
+    </section>
+}
+else
+{
+    <section class="vt-card">
+        <div class="vt-table-wrap">
+            <table class="vt-table">
+                <thead><tr><th>@L["When"]</th><th>@L["User"]</th><th>@L["Action"]</th><th>@L["Details"]</th></tr></thead>
+                <tbody>
+                    @foreach (var l in Model)
+                    {
+                        var info = Info(l.Action);
+                        <tr>
+                            <td><strong>@l.When.ToString("d MMM yyyy")</strong><br /><span class="vt-muted">@l.When.ToString("HH:mm:ss")</span></td>
+                            <td>@l.UserName@if (!string.IsNullOrEmpty(l.Role)) {<br /><span class="vt-muted">@L[l.Role]</span>}</td>
+                            <td><span class="vt-badge vt-badge--@info.Badge">@L[info.Label]</span></td>
+                            <td>@(string.IsNullOrEmpty(l.Subject) ? "—" : l.Subject)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
