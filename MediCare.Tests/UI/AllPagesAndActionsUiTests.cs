@@ -339,6 +339,16 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         token = await TokenFromAsync(admin, "/Admin/Appointments");
         AssertSaved(await PostFormAsync(admin, "/Admin/CancelAppointment", token, ("appointmentId", id.ToString())), "Admin cancel");
         Assert.Equal(AppointmentStatus.Cancelled, WithDb(db => db.Appointments.AsNoTracking().Single(a => a.Id == id).Status));
+
+        // Blocking a doctor cancels their upcoming visits and tells the patient; unblocking makes them bookable again.
+        var upcoming = await BookAsync(patient);
+        token = await TokenFromAsync(admin, "/Admin/Doctors");
+        AssertSaved(await PostFormAsync(admin, "/Admin/SetDoctorBlocked", token, ("doctorId", _factory.DoctorId.ToString()), ("blocked", "true")), "Block booked doctor");
+        Assert.Equal(AppointmentStatus.Cancelled, WithDb(db => db.Appointments.AsNoTracking().Single(a => a.Id == upcoming).Status));
+        Assert.True(WithDb(db => db.Notifications.Any(n => n.AppointmentId == upcoming && n.UserId == patientId
+            && n.Type == NotificationType.AppointmentCancelledByClinic)));
+        AssertSaved(await PostFormAsync(admin, "/Admin/SetDoctorBlocked", token, ("doctorId", _factory.DoctorId.ToString()), ("blocked", "false")), "Unblock booked doctor");
+        Assert.True(WithDb(db => db.DoctorProfiles.Single(d => d.Id == _factory.DoctorId).IsApproved));
     }
 
     [Fact]

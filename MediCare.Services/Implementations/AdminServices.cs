@@ -76,7 +76,26 @@ public class AdminService : IAdminService
         doctor.IsApproved = !blocked
             && !string.IsNullOrWhiteSpace(doctor.Specialty) && !string.IsNullOrWhiteSpace(doctor.ClinicAddress);
         _unitOfWork.Doctors.Update(doctor);
+
+        // A blocked doctor can't see their schedule, so their upcoming visits are cancelled and the patients told.
+        var cancelled = new List<int>();
+        if (blocked)
+        {
+            var today = ClinicClock.Today;
+            var upcoming = await _unitOfWork.Appointments.FindAsync(a => a.DoctorProfileId == doctorId
+                && a.AppointmentDate >= today
+                && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed));
+            foreach (var a in upcoming)
+            {
+                a.Status = AppointmentStatus.Cancelled;
+                _unitOfWork.Appointments.Update(a);
+                cancelled.Add(a.Id);
+            }
+        }
+
         await _unitOfWork.SaveChangesAsync();
+        foreach (var id in cancelled)
+            await _notifications.NotifyAsync(id, NotificationType.AppointmentCancelledByClinic); // patient
         return ServiceResult.Ok();
     }
 

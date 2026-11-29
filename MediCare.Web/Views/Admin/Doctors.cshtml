@@ -96,7 +96,7 @@ else
                                     </form>
                                 }
                                 <form method="post" asp-controller="Admin" asp-action="SetDoctorBlocked" class="vt-inline-form"
-                                      data-vt-confirm="@(d.IsBlocked ? L["Unblock {0}?", d.FullName] : L["Block {0}? They won't be able to sign in and patients won't see them.", d.FullName])">
+                                      data-vt-confirm="@(d.IsBlocked ? L["Unblock {0}?", d.FullName] : L["Block {0}? They won't be able to sign in, patients won't see them, and their upcoming appointments will be cancelled.", d.FullName])">
                                     <input type="hidden" name="doctorId" value="@d.Id" />
                                     <input type="hidden" name="blocked" value="@(d.IsBlocked ? "false" : "true")" />
                                     <button type="submit" class="vt-btn @(d.IsBlocked ? "vt-btn--outline" : "vt-btn--danger") vt-btn--xs">@(d.IsBlocked ? L["Unblock"] : L["Block"])</button>

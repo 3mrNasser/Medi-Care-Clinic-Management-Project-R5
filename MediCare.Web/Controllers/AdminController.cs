@@ -85,7 +85,7 @@ public class AdminController : Controller
     {
         var result = await _adminService.SetDoctorBlockedAsync(doctorId, blocked);
         Flash(result.Success,
-            blocked ? "Doctor blocked. They can't sign in and are hidden from patients." : "Doctor unblocked.",
+            blocked ? "Doctor blocked. They can't sign in, are hidden from patients, and their upcoming appointments were cancelled." : "Doctor unblocked.",
             result.Error);
         return RedirectToAction(nameof(Doctors));
     }
