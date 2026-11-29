@@ -1,11 +1,14 @@
 using MediCare.Data.Entities;
 using MediCare.Data.Enums;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediCare.Data.Context;
 
-public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+// Also stores the Data Protection keys (IDataProtectionKeyContext), so login cookies and form tokens
+// keep working after the app restarts or is redeployed.
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataProtectionKeyContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
@@ -24,6 +27,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<DoctorTimeOff> DoctorTimeOffs => Set<DoctorTimeOff>();
     public DbSet<DoctorPhoto> DoctorPhotos => Set<DoctorPhoto>();
     public DbSet<DoctorReview> DoctorReviews => Set<DoctorReview>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

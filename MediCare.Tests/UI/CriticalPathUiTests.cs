@@ -169,7 +169,12 @@ public sealed partial class CriticalPathUiTests : IClassFixture<MediCareWebFacto
             ["time"] = "11:30"
         }));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        // Refused: sent back with an "expired" message (ExpiredFormFilter) and nothing is booked.
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<MediCare.Data.Context.ApplicationDbContext>();
+        Assert.False(db.Appointments.Any(a => a.DoctorProfileId == _factory.DoctorId
+            && a.AppointmentDate == _factory.BookableDay && a.StartTime == new TimeOnly(11, 30)));
     }
 
     [Fact]
