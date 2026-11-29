@@ -7,8 +7,10 @@
     ViewData["Title"] = "Book an appointment";
     var doctorId = (int)ViewBag.DoctorId;
     var date = (DateOnly)ViewBag.Date;
-    var today = DateOnly.FromDateTime(DateTime.Now);
+    var today = ClinicClock.Today;
     var doctor = ViewBag.Doctor as MediCare.Services.DTOs.DoctorDto;
+    var nextDate = ViewBag.NextDate as DateOnly?;
+    var nextLabel = ViewBag.NextLabel as string;
 }
 
 <header class="vt-page-head">
@@ -56,7 +58,16 @@
                     first = false;
                 }
             </div>
-            <p class="vt-muted" data-vt-slots-empty hidden="@(Model.Any())">@L["No available times on this day. Try another date."]</p>
+            @* Empty day: say so, and offer the next day that has free times (JS keeps this in sync when the date changes). *@
+            <div class="vt-slots-empty" data-vt-slots-empty hidden="@(Model.Any())">
+                <p class="vt-muted">@L["No free times left on this day."]</p>
+                <p data-vt-next hidden="@(nextDate is null)">
+                    <span class="vt-muted">@L["Next free day:"]</span>
+                    <a class="vt-btn vt-btn--outline vt-btn--sm" data-vt-next-link data-date="@nextDate?.ToString("yyyy-MM-dd")"
+                       href="@Url.Action("Book", "Appointments", new { doctorId, date = nextDate?.ToString("yyyy-MM-dd") })">@nextLabel</a>
+                </p>
+                <p class="vt-muted" data-vt-no-next hidden="@(nextDate is not null)">@L["This doctor has no free times in the next 60 days."]</p>
+            </div>
 
             @* Visit types come from AppointmentFactory (Factory Pattern): each has its own price and rule. *@
             <div class="vt-field vt-mt-md">

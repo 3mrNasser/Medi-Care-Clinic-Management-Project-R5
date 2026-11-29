@@ -1,3 +1,4 @@
+using MediCare.Services.Common;
 using MediCare.Data.Enums;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Security;
@@ -28,7 +29,7 @@ public class PatientController : Controller
     [HttpGet]
     public async Task<IActionResult> Home()
     {
-        var now = DateTime.Now;
+        var now = ClinicClock.Now;
         var today = DateOnly.FromDateTime(now);
         var time = TimeOnly.FromDateTime(now);
 

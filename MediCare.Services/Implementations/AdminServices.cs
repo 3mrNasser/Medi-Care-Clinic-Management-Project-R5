@@ -177,7 +177,7 @@ public class ReportService : IReportService
         result.Genders = patients.GroupBy(p => byUser.GetValueOrDefault(p.Id)?.Gender ?? "Not set")
             .Select(g => new NameValue(g.Key, g.Count())).OrderByDescending(x => x.Value).ToList();
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = ClinicClock.Today;
         string AgeGroup(string userId)
         {
             if (byUser.GetValueOrDefault(userId)?.DateOfBirth is not { } dob) return "Not set";

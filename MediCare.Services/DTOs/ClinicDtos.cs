@@ -1,3 +1,4 @@
+using MediCare.Services.Common;
 using MediCare.Data.Enums;
 
 namespace MediCare.Services.DTOs;
@@ -31,7 +32,7 @@ public class PatientProfileDto
     public bool SmsNotificationsEnabled { get; set; } = true;
 
     public int? Age => DateOfBirth is { } dob
-        ? DateTime.Today.Year - dob.Year - (DateOnly.FromDateTime(DateTime.Today) < dob.AddYears(DateTime.Today.Year - dob.Year) ? 1 : 0)
+        ? ClinicClock.Today.Year - dob.Year - (ClinicClock.Today < dob.AddYears(ClinicClock.Today.Year - dob.Year) ? 1 : 0)
         : null;
 }
 

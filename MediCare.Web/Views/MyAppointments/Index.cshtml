@@ -5,7 +5,7 @@
     Layout = "_DashboardLayout";
     ViewData["Title"] = "My Appointments";
     ViewData["ActiveNav"] = "Appointments";
-    var today = DateOnly.FromDateTime(DateTime.Now);
+    var today = ClinicClock.Today;
     bool IsActive(AppointmentStatus s) => s == AppointmentStatus.Pending || s == AppointmentStatus.Confirmed;
     var all = Model.ToList(); // enumerate once: a deferred sequence would create new objects and break Except
     var upcoming = all.Where(a => IsActive(a.Status) && a.Date >= today).OrderBy(a => a.Date).ThenBy(a => a.StartTime).ToList();

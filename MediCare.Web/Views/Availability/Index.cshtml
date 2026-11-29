@@ -93,7 +93,7 @@
     <form method="post" asp-controller="Availability" asp-action="AddTimeOff" class="vt-form-grid vt-mt-md">
         <div class="vt-field">
             <label class="vt-label vt-label--sm" for="off-date">@L["Date"]</label>
-            <input class="vt-input vt-input--sm" id="off-date" name="date" type="date" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <input class="vt-input vt-input--sm" id="off-date" name="date" type="date" required min="@ClinicClock.Today.ToString("yyyy-MM-dd")" />
         </div>
         <div class="vt-field">
             <label class="vt-label vt-label--sm" for="off-reason">@L["Reason"] <span class="vt-muted">@L["(optional)"]</span></label>

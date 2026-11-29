@@ -1,3 +1,4 @@
+using MediCare.Services.Common;
 using ClosedXML.Excel;
 using MediCare.Services.DTOs;
 using QuestPDF.Fluent;
@@ -85,7 +86,7 @@ public static class ReportExporter
             page.Header().Column(col =>
             {
                 col.Item().Text("MediCare — Clinic report").FontSize(20).Bold().FontColor(navy);
-                col.Item().Text($"{a.From:d MMM yyyy} – {a.To:d MMM yyyy}   ·   generated {DateTime.Now:d MMM yyyy HH:mm}").FontColor("#64748B");
+                col.Item().Text($"{a.From:d MMM yyyy} – {a.To:d MMM yyyy}   ·   generated {ClinicClock.Now:d MMM yyyy HH:mm}").FontColor("#64748B");
             });
 
             page.Content().PaddingVertical(14).Column(col =>
