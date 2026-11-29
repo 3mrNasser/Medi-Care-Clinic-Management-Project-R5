@@ -90,6 +90,33 @@ public class ProductionSeederTests : IDisposable
         Assert.Null(await users.FindByEmailAsync(IdentitySeeder.AdminEmail)); // no dev admin with a public password
     }
 
+    [Fact]
+    public async Task Demo_data_fills_missing_specializations_when_the_list_is_not_empty()
+    {
+        // Live-site case: the admin added "Test" before the demo data ran, so the defaults were skipped.
+        using (var scope = _provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Specializations.Add(new Specialization { Name = "Test" });
+            db.Specializations.Add(new Specialization { Name = "cardiology", IsActive = false });
+            await db.SaveChangesAsync();
+            await ProductionSeeder.SeedAsync(scope.ServiceProvider, null, null);
+            await ProductionSeeder.SeedDemoDataAsync(scope.ServiceProvider, "demo-pass-1");
+        }
+        using (var scope = _provider.CreateScope())
+            await ProductionSeeder.SeedDemoDataAsync(scope.ServiceProvider, "demo-pass-1");
+
+        using var check = _provider.CreateScope();
+        var names = await check.ServiceProvider.GetRequiredService<ApplicationDbContext>().Specializations.ToListAsync();
+
+        Assert.Contains(names, s => s.Name == "Test");
+        Assert.Contains(names, s => s.Name == "Dermatology");
+        Assert.Contains(names, s => s.Name == "Urology");
+        Assert.Single(names, s => s.Name.Equals("Cardiology", StringComparison.OrdinalIgnoreCase)); // no duplicate
+        Assert.False(names.Single(s => s.Name == "cardiology").IsActive);                           // hidden stays hidden
+        Assert.Equal(names.Count, names.Select(s => s.Name.ToLowerInvariant()).Distinct().Count()); // rerun adds nothing
+    }
+
     public void Dispose()
     {
         _provider.Dispose();
