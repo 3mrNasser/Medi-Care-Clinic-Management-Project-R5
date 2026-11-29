@@ -1,0 +1,59 @@
+@model MediCare.Data.Entities.ApplicationUser
+@* Admin: own profile — GET /Admin/Profile, POST Admin/SaveProfile (fullName),
+   POST Admin/ChangePassword (currentPassword, newPassword, confirmPassword). *@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Profile";
+    ViewData["ActiveNav"] = "AdminProfile";
+    ViewData["SidebarRole"] = "Admin";
+}
+
+<header class="vt-page-head">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
+        <partial name="_VtIcon" model='"menu"' />
+    </button>
+    <div class="vt-page-head__text">
+        <h1 class="vt-page-title">@L["My Profile"]</h1>
+        <p class="vt-page-sub">@L["Your name and password for the admin account."]</p>
+    </div>
+</header>
+
+<partial name="_VtAlerts" />
+
+<section class="vt-card">
+    <h2 class="vt-card__title">@L["Account details"]</h2>
+    <form method="post" asp-action="SaveProfile" class="vt-form-grid">
+        <div class="vt-field">
+            <label class="vt-label vt-label--sm" for="fullName">@L["Full Name"]</label>
+            <input class="vt-input vt-input--sm" id="fullName" name="fullName" maxlength="100" required value="@Model.FullName" autocomplete="name" />
+        </div>
+        <div class="vt-field">
+            <label class="vt-label vt-label--sm" for="email">@L["Email"]</label>
+            <input class="vt-input vt-input--sm" id="email" value="@Model.Email" readonly dir="ltr" />
+        </div>
+        <div class="vt-field">
+            <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm vt-btn--block">@L["Save"]</button>
+        </div>
+    </form>
+</section>
+
+<section class="vt-card">
+    <h2 class="vt-card__title">@L["Change password"]</h2>
+    <form method="post" asp-action="ChangePassword" class="vt-form-grid">
+        <div class="vt-field">
+            <label class="vt-label vt-label--sm" for="currentPassword">@L["Current password"]</label>
+            <input class="vt-input vt-input--sm" id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password" />
+        </div>
+        <div class="vt-field">
+            <label class="vt-label vt-label--sm" for="newPassword">@L["New Password"]</label>
+            <input class="vt-input vt-input--sm" id="newPassword" name="newPassword" type="password" required minlength="6" autocomplete="new-password" />
+        </div>
+        <div class="vt-field">
+            <label class="vt-label vt-label--sm" for="confirmPassword">@L["Confirm Password"]</label>
+            <input class="vt-input vt-input--sm" id="confirmPassword" name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" />
+        </div>
+        <div class="vt-field">
+            <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm vt-btn--block">@L["Change password"]</button>
+        </div>
+    </form>
+</section>

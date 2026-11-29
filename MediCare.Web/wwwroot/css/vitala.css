@@ -332,6 +332,8 @@
 .vt-sidebar__logout { margin: auto 0 0; }
 .vt-sidebar__user { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding: 12px 10px; border-top: 1px solid rgba(255, 255, 255, .15); color: #fff; }
 .vt-sidebar__user + .vt-sidebar__logout { margin-top: 4px; }
+a.vt-sidebar__user { text-decoration: none; transition: background .15s; }
+a.vt-sidebar__user:hover, a.vt-sidebar__user:focus-visible { background: rgba(255, 255, 255, .1); }
 .vt-sidebar__user-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .14); }
 .vt-sidebar__user-text { display: grid; min-width: 0; }
 .vt-sidebar__user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }

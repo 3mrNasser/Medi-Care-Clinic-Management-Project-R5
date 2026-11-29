@@ -156,7 +156,7 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
     [Theory]
     [InlineData(PatientEmail, new[] { "/MyAppointments", "/MyPrescriptions", "/MyMedicalRecords", "/Doctors", "/Notifications", "/PatientProfile", "/Documents" })]
     [InlineData(DoctorEmail, new[] { "/DoctorAppointments", "/Availability", "/DoctorProfile", "/Notifications", "/DoctorAppointments/Events" })]
-    [InlineData(IdentitySeeder.AdminEmail, new[] { "/Admin/Dashboard", "/Admin/Doctors", "/Admin/Patients", "/Admin/Appointments", "/Admin/Specializations", "/Admin/ExportExcel", "/Admin/ExportPdf" })]
+    [InlineData(IdentitySeeder.AdminEmail, new[] { "/Admin/Dashboard", "/Admin/Doctors", "/Admin/Patients", "/Admin/Appointments", "/Admin/Specializations", "/Admin/Profile", "/Admin/ExportExcel", "/Admin/ExportPdf" })]
     public async Task Main_pages_of_each_role_open(string email, string[] pages)
     {
         var browser = await LoggedInAsync(NewBrowser(), email);

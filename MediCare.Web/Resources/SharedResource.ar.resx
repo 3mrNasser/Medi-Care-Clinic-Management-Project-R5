@@ -1991,4 +1991,34 @@
   <data name="Your visit with {0} is done. Your prescription and medical record will appear in your account." xml:space="preserve">
     <value>انتهت زيارتك مع {0}. ستظهر روشتتك وسجلك الطبي في حسابك.</value>
   </data>
+  <data name="Change password" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="Account details" xml:space="preserve">
+    <value>بيانات الحساب</value>
+  </data>
+  <data name="Your name and password for the admin account." xml:space="preserve">
+    <value>اسمك وكلمة المرور لحساب المدير.</value>
+  </data>
+  <data name="Your password was changed." xml:space="preserve">
+    <value>تم تغيير كلمة المرور.</value>
+  </data>
+  <data name="The current password is wrong." xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="Could not change the password." xml:space="preserve">
+    <value>تعذّر تغيير كلمة المرور.</value>
+  </data>
+  <data name="Could not save the profile." xml:space="preserve">
+    <value>تعذّر حفظ الملف الشخصي.</value>
+  </data>
+  <data name="Fill in all the password fields." xml:space="preserve">
+    <value>املأ كل خانات كلمة المرور.</value>
+  </data>
+  <data name="Enter a name (up to 100 characters)." xml:space="preserve">
+    <value>اكتب الاسم (حتى 100 حرف).</value>
+  </data>
 </root>
