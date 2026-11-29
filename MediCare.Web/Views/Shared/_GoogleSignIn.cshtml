@@ -1,13 +1,15 @@
 @* "Continue with Google" button from the Figma Login / Sign up screens.
    Posts provider=Google to Account/ExternalLogin (the standard ASP.NET Core Identity external-login pattern).
    Backend: add [HttpPost] ExternalLogin(string provider, string? returnUrl) + Google authentication in Program.cs. *@
+<p class="vt-divider">or</p>
 <form class="vt-social" method="post" asp-controller="Account" asp-action="ExternalLogin">
     <input type="hidden" name="provider" value="Google" />
     @if (ViewData["ReturnUrl"] is string returnUrl)
     {
         <input type="hidden" name="returnUrl" value="@returnUrl" />
     }
-    <button type="submit" class="vt-social__btn" aria-label="Continue with Google" title="Continue with Google">
-        <img src="~/images/vitala/google.png" width="34" height="35" alt="" />
+    <button type="submit" class="vt-social__btn">
+        <img src="~/images/vitala/google.png" width="20" height="20" alt="" />
+        Continue with Google
     </button>
 </form>

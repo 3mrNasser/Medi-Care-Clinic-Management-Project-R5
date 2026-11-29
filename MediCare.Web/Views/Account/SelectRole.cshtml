@@ -6,11 +6,11 @@
 @{
     Layout = "_VitalaLayout";
     ViewData["Title"] = "Select your role";
-    // Icons exported from the Figma role cards. W == 64 means the image already includes its white circle.
+    // Both icons sit in the same white circle so the two cards line up.
     var roles = new[]
     {
         (Value: "Patient", Desc: "Health records",  Image: (string?)"~/images/vitala/role-patient.svg", W: 24, H: 24, Icon: "patient"),
-        (Value: "Doctor",     Desc: "Manage patients", Image: (string?)"~/images/vitala/role-doctor.svg",     W: 64, H: 61, Icon: "doctor"),
+        (Value: "Doctor",     Desc: "Manage patients", Image: (string?)null,                                W: 0,  H: 0,  Icon: "doctor"),
     };
     var selected = Context.Request.Query["role"].ToString();
     if (!roles.Any(r => r.Value.Equals(selected, StringComparison.OrdinalIgnoreCase))) selected = "Patient";
@@ -27,24 +27,16 @@
                 <label class="vt-role-card">
                     <input type="radio" name="role" value="@role.Value" data-label="@role.Value"
                            checked="@role.Value.Equals(selected, StringComparison.OrdinalIgnoreCase)" />
-                    @if (role.Image is not null && role.W == 64)
-                    {
-                        @* The Doctor icon SVG already contains its white circle *@
-                        <img src="@Url.Content(role.Image)" width="@role.W" height="@role.H" alt="" />
-                    }
-                    else
-                    {
-                        <span class="vt-role-card__icon">
-                            @if (role.Image is not null)
-                            {
-                                <img src="@Url.Content(role.Image)" width="@role.W" height="@role.H" alt="" />
-                            }
-                            else
-                            {
-                                <partial name="_VtIcon" model='role.Icon + ":26"' />
-                            }
-                        </span>
-                    }
+                    <span class="vt-role-card__icon">
+                        @if (role.Image is not null)
+                        {
+                            <img src="@Url.Content(role.Image)" width="@role.W" height="@role.H" alt="" />
+                        }
+                        else
+                        {
+                            <partial name="_VtIcon" model='role.Icon + ":28"' />
+                        }
+                    </span>
                     <span class="vt-role-card__text">
                         <span class="vt-role-card__label">@role.Value</span>
                         <span class="vt-role-card__desc">@role.Desc</span>
@@ -60,6 +52,6 @@
     </form>
 
     <p class="vt-role-page__login">
-        Already have an Account? <a asp-controller="Account" asp-action="Login">Log in</a>
+        Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a>
     </p>
 </main>

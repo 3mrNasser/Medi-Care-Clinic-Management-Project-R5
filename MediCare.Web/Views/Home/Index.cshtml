@@ -16,6 +16,13 @@
     var showDashboard = signedIn;
     // "My Appointments": doctors see their own schedule; patient pages are Patient-only.
     var appointmentsController = role == "Doctor" ? "DoctorAppointments" : "MyAppointments";
+
+    // Real numbers from the database (HomeController.Index).
+    var doctorCount = ViewBag.DoctorCount as int? ?? 0;
+    var specialtyCount = ViewBag.SpecialtyCount as int? ?? 0;
+    var featured = ViewBag.FeaturedDoctor as MediCare.Services.DTOs.DoctorDto;
+    string Initials(string fullName) => string.Concat(fullName.Replace("Dr.", "")
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
 }
 <div class="vt-landing">
     <div class="vt-landing__inner">
@@ -24,7 +31,7 @@
             <a class="vt-brand" asp-controller="Home" asp-action="Index">
                 <img class="vt-brand__logo" src="~/images/vitala/logo.png" width="29" height="31" alt="" />
                 <span class="vt-brand__text">
-                    <span class="vt-brand__name">vitala</span>
+                    <span class="vt-brand__name">Vitala</span>
                     <span class="vt-brand__tagline">Connecting You To Better Health</span>
                 </span>
             </a>
@@ -89,20 +96,31 @@
             </div>
 
             <div class="vt-glass-card">
-                @* Featured doctor — static content, replace with model data when available *@
-                <div class="vt-doctor-highlight">
-                    <div class="vt-doctor-highlight__photo">
-                        <img src="~/images/vitala/doctor-sarah-jenkins.png" width="74" height="76" alt="Dr. Sarah Jenkins" />
+                @if (featured is not null)
+                {
+                    <a class="vt-doctor-highlight" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@featured.Id">
+                        <div class="vt-doctor-highlight__photo" aria-hidden="true">@Initials(featured.FullName)</div>
+                        <div>
+                            <span class="vt-eyebrow">Verified Specialist</span>
+                            <h2 class="vt-doctor-highlight__name">@featured.FullName</h2>
+                            <p class="vt-doctor-highlight__meta">@featured.Specialty • EGP @featured.ConsultationFee.ToString("0")</p>
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <div class="vt-doctor-highlight">
+                        <div class="vt-doctor-highlight__photo" aria-hidden="true"><partial name="_VtIcon" model='"doctor:40"' /></div>
+                        <div>
+                            <span class="vt-eyebrow">Verified Specialists</span>
+                            <h2 class="vt-doctor-highlight__name">Doctors are joining</h2>
+                            <p class="vt-doctor-highlight__meta">Every doctor is approved by our team first.</p>
+                        </div>
                     </div>
-                    <div>
-                        <span class="vt-eyebrow">Verified Specialists</span>
-                        <h2 class="vt-doctor-highlight__name">Dr. Sarah Jenkins</h2>
-                        <p class="vt-doctor-highlight__meta">Cardiology &amp; Internal Medicine • 4.9 ★</p>
-                    </div>
-                </div>
+                }
                 <div class="vt-stat-grid">
-                    <div class="vt-stat"><strong>500+ Doctors</strong><span>Instant Booking</span></div>
-                    <div class="vt-stat"><strong>Digital Records</strong><span>Prescriptions &amp; History</span></div>
+                    <div class="vt-stat"><strong>@doctorCount @(doctorCount == 1 ? "Doctor" : "Doctors")</strong><span>Instant booking</span></div>
+                    <div class="vt-stat"><strong>@specialtyCount @(specialtyCount == 1 ? "Specialty" : "Specialties")</strong><span>Records &amp; prescriptions</span></div>
                 </div>
             </div>
         </section>
@@ -110,7 +128,7 @@
         <section class="vt-features" aria-label="Features">
             <a class="vt-feature" id="find-specialist" asp-controller="Doctors" asp-action="Index">
                 <span class="vt-feature__icon">
-                    <img src="~/images/vitala/feature-find-specialist.png" alt="" width="65" height="67" />
+                    <partial name="_VtIcon" model='"doctor:34"' />
                 </span>
                 <h3 class="vt-feature__title">Find Your Specialist</h3>
                 <p class="vt-feature__text">Book appointments with top doctors easily.</p>

@@ -839,3 +839,72 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 .vt-type-help { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
 
 [data-theme="dark"] .vt-chip-type { background: rgba(142, 162, 255, .15); color: #C7D2FE; }
+
+/* =========================================================================
+   Design review fixes
+   ========================================================================= */
+/* White buttons sit on the navy gradient in both themes: keep their navy text
+   (dark mode lightens --vt-primary, which made the text unreadable on white). */
+[data-theme="dark"] .vt-btn--white { color: #14248A; }
+[data-theme="dark"] .vt-btn--white:hover { background: #EEF2FF; }
+
+/* Doctor search: the four filters and the Search button on one row */
+.vt-form-grid--search { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+.vt-form-grid--search .vt-field--actions .vt-btn--primary { flex: none; min-width: 120px; }
+@media (max-width: 1100px) { .vt-form-grid--search { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .vt-form-grid--search { grid-template-columns: 1fr; } .vt-form-grid--search .vt-field--actions .vt-btn--primary { flex: 1; } }
+
+/* Mobile menu button in dark mode */
+[data-theme="dark"] .vt-menu-btn { background: var(--vt-surface); color: var(--vt-text); border-color: var(--vt-border); }
+
+/* Auth side panel: logo, title, short value list */
+.vt-auth__panel-inner { display: grid; gap: 28px; max-width: 420px; }
+.vt-auth__panel-brand { display: inline-flex; align-items: center; gap: 12px; font: 700 22px/1 var(--vt-font-display); color: #fff; }
+.vt-auth__panel-text { margin: -12px 0 0; font-size: 16px; line-height: 1.6; color: #DBEAFE; }
+.vt-auth__points { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.vt-auth__points li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #fff; }
+.vt-auth__points svg { flex: none; padding: 7px; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .12); color: var(--vt-sky); }
+@media (max-width: 960px) { .vt-auth__panel-text, .vt-auth__points { display: none; } .vt-auth__panel-inner { gap: 16px; } }
+
+/* Google sign-in: a full-width labelled button with an "or" divider */
+.vt-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 0; font-size: 13px; color: var(--vt-text-muted); }
+.vt-divider::before, .vt-divider::after { content: ""; flex: 1; height: 1px; background: var(--vt-border); }
+.vt-social { margin-top: 16px; }
+.vt-social__btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; padding: 0 16px;
+  font: 600 15px/1 var(--vt-font); color: var(--vt-text); background: var(--vt-surface); border: 1.5px solid var(--vt-border-strong); border-radius: var(--vt-radius); }
+.vt-social__btn:hover { background: #F8FAFC; }
+.vt-social__btn img { width: 20px; height: 20px; }
+[data-theme="dark"] .vt-social__btn:hover { background: #16213A; }
+
+/* Role cards: both icons in the same white circle */
+.vt-role-card__icon svg { color: var(--vt-primary-alt); }
+
+/* Simple content pages (Privacy, Error) */
+.vt-page { min-height: 100vh; background: var(--vt-bg); }
+.vt-page__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px clamp(20px, 5vw, 64px); background: var(--vt-gradient); }
+.vt-page__bar .vt-brand { margin-left: 0; gap: 12px; }
+.vt-page__bar .vt-brand__name { font-size: 22px; }
+.vt-prose { max-width: 760px; margin: 40px auto; padding: clamp(24px, 4vw, 44px); background: var(--vt-surface); border: 1.5px solid var(--vt-border); border-radius: var(--vt-radius-xl); line-height: 1.65; font-size: 15px; color: var(--vt-slate); }
+.vt-prose h1 { margin: 0 0 6px; font: 700 30px/1.2 var(--vt-font-display); color: var(--vt-text); }
+.vt-prose h2 { margin: 28px 0 8px; font: 700 18px/1.3 var(--vt-font-display); color: var(--vt-text); }
+.vt-prose ul { padding-left: 20px; margin: 0 0 12px; }
+.vt-prose li + li { margin-top: 6px; }
+.vt-prose strong { color: var(--vt-text); }
+.vt-prose a { color: var(--vt-blue); text-decoration: underline; }
+.vt-prose__meta { margin: 0 0 20px; font-size: 13px; color: var(--vt-text-muted); }
+.vt-prose code { padding: 2px 6px; border-radius: 6px; background: var(--vt-bg); font-size: 13px; }
+@media (max-width: 640px) { .vt-prose { margin: 20px 12px; } }
+[data-theme="dark"] .vt-prose a { color: #8EA2FF; }
+
+/* Landing: real featured doctor (initials avatar) and live numbers */
+.vt-doctor-highlight__photo { font: 700 28px/1 var(--vt-font-display); color: #fff; }
+.vt-auth__footer { font-weight: 500; color: var(--vt-text-muted); }
+.vt-auth__footer strong { color: var(--vt-primary); }
+.vt-social + .vt-auth__footer { margin-top: 32px; }
+.vt-sidebar__guest { display: grid; gap: 8px; margin-top: 8px; }
+.vt-role-page { justify-content: center; }
+.vt-prose a.vt-btn, [data-theme="dark"] .vt-prose a.vt-btn { color: #fff; text-decoration: none; }
+a.vt-doctor-highlight { transition: background-color .15s; }
+a.vt-doctor-highlight:hover { background: rgba(15, 23, 80, .75); }
+.vt-role-card:has(input:checked), .vt-role-card.is-selected { transform: none; }
+[data-theme="dark"] .vt-sidebar__link.is-active { color: #14248A; }
