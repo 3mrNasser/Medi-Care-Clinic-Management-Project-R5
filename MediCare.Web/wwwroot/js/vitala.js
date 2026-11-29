@@ -329,3 +329,13 @@
   if (document.readyState === 'complete') startLive();
   else window.addEventListener('load', startLive, { once: true });
 })();
+
+/* Filter forms ([data-vt-autosubmit]): choosing from a dropdown or a date applies it right away.
+   Text boxes still apply on Enter or the Search button, so typing doesn't reload the page. */
+(function () {
+  document.querySelectorAll('form[data-vt-autosubmit]').forEach((form) => {
+    form.addEventListener('change', (e) => {
+      if (e.target.matches('select, input[type="date"]')) form.requestSubmit();
+    });
+  });
+})();
