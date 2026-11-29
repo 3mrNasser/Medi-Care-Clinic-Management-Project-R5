@@ -501,4 +501,39 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         Assert.Null(profile.PhotoUpdatedAtUtc);
         Assert.False(WithDb(db => db.DoctorPhotos.Any(p => p.DoctorProfileId == profile.Id)));
     }
+
+    // ---------- expired forms and persistent keys ----------
+
+    [Fact]
+    public async Task Expired_form_goes_back_to_its_page_with_a_message_instead_of_400()
+    {
+        var browser = NewBrowser();
+        await browser.GetStringAsync("/Account/Login"); // sets the antiforgery cookie
+        var login = await PostFormAsync(browser, "/Account/Login", "CfDJ8-stale-token-from-before-a-restart",
+            ("Email", "nobody@medicare.test"), ("Password", "wrong"));
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        Assert.Equal("/Account/Login", login.Headers.Location?.OriginalString);
+
+        // Any other form returns to the page it was on (Referer).
+        var admin = await LoggedInAsync(NewBrowser(), IdentitySeeder.AdminEmail);
+        var request = new HttpRequestMessage(HttpMethod.Post, "/Admin/Approve")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["doctorId"] = "1", ["__RequestVerificationToken"] = "CfDJ8-stale"
+            })
+        };
+        request.Headers.Referrer = new Uri(admin.BaseAddress!, "/Admin/Doctors");
+        var approve = await admin.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Redirect, approve.StatusCode);
+        Assert.Equal("/Admin/Doctors", approve.Headers.Location?.OriginalString);
+        Assert.Contains("expired", await admin.GetStringAsync("/Admin/Doctors"));
+    }
+
+    [Fact]
+    public async Task Data_protection_keys_are_stored_in_the_database()
+    {
+        await TokenFromAsync(NewBrowser(), "/Account/Login"); // creating a token needs a key
+        Assert.True(WithDb(db => db.DataProtectionKeys.Any()));
+    }
 }

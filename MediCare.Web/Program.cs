@@ -3,6 +3,7 @@ using MediCare.Data.Entities;
 using MediCare.Data.Repositories.Implementations;
 using MediCare.Data.Repositories.Interfaces;
 using MediCare.Data.Seed;
+using Microsoft.AspNetCore.DataProtection;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Hubs;
@@ -54,7 +55,14 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+// A form opened before a restart (or long ago) goes back to its page with a message instead of a bare 400.
+builder.Services.AddControllersWithViews(options => options.Filters.Add<MediCare.Web.Security.ExpiredFormFilter>());
+
+// Keep the Data Protection keys in the database. Without this the shared host makes new keys on every
+// restart (the free plan restarts when idle), which logs everyone out and breaks every open form (HTTP 400).
+builder.Services.AddDataProtection()
+    .PersistKeysToDbContext<ApplicationDbContext>()
+    .SetApplicationName("MediCare.Web");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
