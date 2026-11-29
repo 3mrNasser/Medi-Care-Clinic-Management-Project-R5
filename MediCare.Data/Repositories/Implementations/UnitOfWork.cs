@@ -22,6 +22,8 @@ public class UnitOfWork : IUnitOfWork
         PatientProfiles = new GenericRepository<PatientProfile>(context);
         MedicalDocuments = new GenericRepository<MedicalDocument>(context);
         TimeOffs = new GenericRepository<DoctorTimeOff>(context);
+        DoctorPhotos = new GenericRepository<DoctorPhoto>(context);
+        Reviews = new GenericRepository<DoctorReview>(context);
         Users = new GenericRepository<ApplicationUser>(context);
     }
 
@@ -35,6 +37,8 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<PatientProfile> PatientProfiles { get; }
     public IGenericRepository<MedicalDocument> MedicalDocuments { get; }
     public IGenericRepository<DoctorTimeOff> TimeOffs { get; }
+    public IGenericRepository<DoctorPhoto> DoctorPhotos { get; }
+    public IGenericRepository<DoctorReview> Reviews { get; }
     public IGenericRepository<ApplicationUser> Users { get; }
 
     public Task<int> SaveChangesAsync() => _context.SaveChangesAsync();

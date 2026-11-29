@@ -1,4 +1,5 @@
-﻿using MediCare.Services.Interfaces;
+using MediCare.Services.Interfaces;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
@@ -33,5 +34,27 @@ public class DoctorsController : Controller
         ViewBag.Date = date;
         ViewBag.Specialties = await _specializations.GetActiveNamesAsync();
         return View(doctors);
+    }
+
+    // GET /Doctors/Photo/5?v=... — the doctor's profile photo. Approved doctors' photos are public (search, booking);
+    // a doctor waiting for approval is only visible to themself and the admin. The URL carries a version, so it can be cached.
+    [HttpGet]
+    public async Task<IActionResult> Photo(int id)
+    {
+        var doctor = await _doctorService.GetByIdAsync(id);
+        if (doctor is null || !doctor.HasPhoto)
+            return NotFound();
+
+        if (!doctor.IsApproved && !User.IsInRole("Admin")
+            && (await _doctorService.GetDoctorIdByUserIdAsync(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "")) != id)
+            return NotFound();
+
+        var photo = await _doctorService.GetPhotoAsync(id);
+        if (photo is null)
+            return NotFound();
+
+        Response.Headers.CacheControl = doctor.IsApproved ? "public, max-age=604800" : "private, no-store";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(photo.Value.Content, photo.Value.ContentType);
     }
 }

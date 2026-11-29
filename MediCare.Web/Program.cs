@@ -85,6 +85,7 @@ builder.Services.AddHostedService<ReminderBackgroundService>();
 // Patient profile, medical documents, specializations, days off, admin and reports.
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IPatientProfileService, PatientProfileService>();
 builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
 builder.Services.AddScoped<ITimeOffService, TimeOffService>();

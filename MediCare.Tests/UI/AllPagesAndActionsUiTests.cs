@@ -348,4 +348,140 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
         Assert.True(WithDb(db => db.Users.Any(u => u.Email == "new.patient@medicare.test")));
     }
+
+    // ---------- doctor sign-up with full profile + photo, ratings ----------
+
+    // A real 1x1 PNG.
+    private static readonly byte[] TinyPng = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+
+    private static Task<HttpResponseMessage> PostMultipartAsync(HttpClient browser, string url, string token,
+        (string Name, byte[] Bytes, string FileName)? file, params (string Key, string Value)[] fields)
+    {
+        var content = new MultipartFormDataContent();
+        foreach (var (key, value) in fields)
+            content.Add(new StringContent(value), key);
+        content.Add(new StringContent(token), "__RequestVerificationToken");
+        if (file is { } f)
+        {
+            var bytes = new ByteArrayContent(f.Bytes);
+            bytes.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            content.Add(bytes, f.Name, f.FileName);
+        }
+        return browser.PostAsync(url, content);
+    }
+
+    [Fact]
+    public async Task Doctor_signs_up_with_full_profile_and_photo_and_appears_after_approval()
+    {
+        const string email = "new.doctor@medicare.test";
+        var browser = NewBrowser();
+        var token = await TokenFromAsync(browser, "/Account/Signup?role=Doctor");
+        var signup = await PostMultipartAsync(browser, "/Account/Signup", token, ("Photo", TinyPng, "me.png"),
+            ("Role", "Doctor"), ("FullName", "Dr. Smoke Signup"), ("Email", email),
+            ("Password", IdentitySeeder.DevPassword), ("ConfirmPassword", IdentitySeeder.DevPassword),
+            ("Specialty", "Cardiology"), ("ClinicAddress", "1 Smoke St, Tanta"), ("ConsultationFee", "275"),
+            ("ClinicPhone", "0100 000 0000"), ("YearsOfExperience", "9"), ("Bio", "Heart specialist."));
+        Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
+
+        var profile = WithDb(db => db.DoctorProfiles.AsNoTracking().Single(d => d.User.Email == email));
+        Assert.False(profile.IsApproved);
+        Assert.Equal("Cardiology", profile.Specialty);
+        Assert.Equal(275m, profile.ConsultationFee);
+        Assert.Equal(9, profile.YearsOfExperience);
+        Assert.Equal("Heart specialist.", profile.Bio);
+        Assert.NotNull(profile.PhotoUpdatedAtUtc);
+        Assert.True(WithDb(db => db.DoctorPhotos.Any(p => p.DoctorProfileId == profile.Id && p.ContentType == "image/png")));
+
+        // Not approved yet: hidden from search and the photo isn't public.
+        Assert.DoesNotContain("Dr. Smoke Signup", await NewBrowser().GetStringAsync("/Doctors"));
+        Assert.Equal(HttpStatusCode.NotFound, (await NewBrowser().GetAsync($"/Doctors/Photo/{profile.Id}")).StatusCode);
+
+        // The doctor can log in and see their own photo; the admin approves.
+        var doctor = await LoggedInAsync(NewBrowser(), email);
+        Assert.Equal(HttpStatusCode.OK, (await doctor.GetAsync($"/Doctors/Photo/{profile.Id}")).StatusCode);
+        var admin = await LoggedInAsync(NewBrowser(), IdentitySeeder.AdminEmail);
+        token = await TokenFromAsync(admin, "/Admin/Doctors");
+        AssertSaved(await PostFormAsync(admin, "/Admin/Approve", token, ("doctorId", profile.Id.ToString())), "Approve");
+
+        var search = await NewBrowser().GetStringAsync("/Doctors?specialty=Cardiology");
+        Assert.Contains("Dr. Smoke Signup", search);
+        Assert.Contains($"/Doctors/Photo/{profile.Id}", search);
+        var photo = await NewBrowser().GetAsync($"/Doctors/Photo/{profile.Id}");
+        Assert.Equal(HttpStatusCode.OK, photo.StatusCode);
+        Assert.Equal("image/png", photo.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Doctor_sign_up_without_practice_details_or_with_a_fake_photo_is_refused()
+    {
+        var browser = NewBrowser();
+        var token = await TokenFromAsync(browser, "/Account/Signup?role=Doctor");
+        var missing = await PostMultipartAsync(browser, "/Account/Signup", token, null,
+            ("Role", "Doctor"), ("FullName", "Dr. No Details"), ("Email", "no.details@medicare.test"),
+            ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"));
+        Assert.Equal(HttpStatusCode.OK, missing.StatusCode); // form shown again with the error
+
+        var fake = await PostMultipartAsync(browser, "/Account/Signup", token, ("Photo", "not an image"u8.ToArray(), "x.png"),
+            ("Role", "Doctor"), ("FullName", "Dr. Fake Photo"), ("Email", "fake.photo@medicare.test"),
+            ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"),
+            ("Specialty", "Cardiology"), ("ClinicAddress", "2 Smoke St"), ("ConsultationFee", "200"));
+        Assert.Equal(HttpStatusCode.OK, fake.StatusCode);
+        Assert.Contains("JPG, PNG or WebP", await fake.Content.ReadAsStringAsync());
+
+        Assert.False(WithDb(db => db.Users.Any(u => u.Email == "no.details@medicare.test" || u.Email == "fake.photo@medicare.test")));
+    }
+
+    [Fact]
+    public async Task Doctor_updates_profile_and_photo()
+    {
+        var doctor = await LoggedInAsync(NewBrowser(), DoctorEmail);
+        var token = await TokenFromAsync(doctor, "/DoctorProfile");
+        AssertSaved(await PostFormAsync(doctor, "/DoctorProfile/Save", token,
+            ("specialty", "Cardiology"), ("clinicAddress", "12 Tahrir St, Cairo"), ("consultationFee", "400"),
+            ("clinicPhone", "02 2222 2222"), ("yearsOfExperience", "15"), ("bio", "Twenty years of heart care.")), "Profile");
+        AssertSaved(await PostMultipartAsync(doctor, "/DoctorProfile/UploadPhoto", token, ("photo", TinyPng, "me.png")), "Photo");
+
+        var saved = WithDb(db => db.DoctorProfiles.AsNoTracking().Single(d => d.Id == _factory.DoctorId));
+        Assert.Equal(15, saved.YearsOfExperience);
+        Assert.Equal("02 2222 2222", saved.ClinicPhone);
+        Assert.NotNull(saved.PhotoUpdatedAtUtc);
+        Assert.Equal(HttpStatusCode.OK, (await NewBrowser().GetAsync($"/Doctors/Photo/{_factory.DoctorId}")).StatusCode);
+
+        AssertSaved(await PostFormAsync(doctor, "/DoctorProfile/RemovePhoto", token), "Remove photo");
+        Assert.Null(WithDb(db => db.DoctorProfiles.AsNoTracking().Single(d => d.Id == _factory.DoctorId).PhotoUpdatedAtUtc));
+    }
+
+    [Fact]
+    public async Task Patient_rates_a_completed_visit_once_and_the_rating_shows()
+    {
+        var patient = await LoggedInAsync(NewBrowser(), PatientEmail);
+        var id = await BookAsync(patient);
+
+        // Can't rate before the visit is completed.
+        var token = await TokenFromAsync(patient, "/MyAppointments");
+        AssertSaved(await PostFormAsync(patient, "/MyAppointments/Rate", token,
+            ("appointmentId", id.ToString()), ("rating", "5")), "Early rate");
+        Assert.False(WithDb(db => db.DoctorReviews.Any(r => r.AppointmentId == id)));
+
+        var doctor = await LoggedInAsync(NewBrowser(), DoctorEmail);
+        var doctorToken = await TokenFromAsync(doctor, "/DoctorAppointments");
+        AssertSaved(await PostFormAsync(doctor, "/DoctorAppointments/Confirm", doctorToken, ("appointmentId", id.ToString())), "Confirm");
+        MoveToYesterday(id);
+        AssertSaved(await PostFormAsync(doctor, "/DoctorAppointments/Complete", doctorToken, ("appointmentId", id.ToString())), "Complete");
+
+        Assert.Contains("Rate your visit", await patient.GetStringAsync("/MyAppointments"));
+        token = await TokenFromAsync(patient, "/MyAppointments");
+        AssertSaved(await PostFormAsync(patient, "/MyAppointments/Rate", token,
+            ("appointmentId", id.ToString()), ("rating", "4"), ("comment", "Very kind smoke doctor")), "Rate");
+        AssertSaved(await PostFormAsync(patient, "/MyAppointments/Rate", token,
+            ("appointmentId", id.ToString()), ("rating", "1")), "Rate again");
+
+        var review = WithDb(db => db.DoctorReviews.AsNoTracking().Single(r => r.AppointmentId == id));
+        Assert.Equal(4, review.Rating);
+        Assert.Contains("You rated this visit", await patient.GetStringAsync("/MyAppointments"));
+        Assert.Contains("Very kind smoke doctor",
+            await patient.GetStringAsync($"/Appointments/Book?doctorId={_factory.DoctorId}"));
+        Assert.Contains("vt-stars__count", await NewBrowser().GetStringAsync("/Doctors"));
+    }
 }

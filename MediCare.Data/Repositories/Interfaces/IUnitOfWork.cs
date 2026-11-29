@@ -28,6 +28,10 @@ public interface IUnitOfWork
     IGenericRepository<MedicalDocument> MedicalDocuments { get; }
     /// <summary>Doctors' days off.</summary>
     IGenericRepository<DoctorTimeOff> TimeOffs { get; }
+    /// <summary>Doctors' profile photos.</summary>
+    IGenericRepository<DoctorPhoto> DoctorPhotos { get; }
+    /// <summary>Patients' ratings of their visits.</summary>
+    IGenericRepository<DoctorReview> Reviews { get; }
     /// <summary>Identity users (read-only use; accounts are changed through <c>UserManager</c>).</summary>
     IGenericRepository<ApplicationUser> Users { get; }
 

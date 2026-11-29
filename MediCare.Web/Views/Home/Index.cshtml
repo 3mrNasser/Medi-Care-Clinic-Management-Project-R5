@@ -21,8 +21,6 @@
     var doctorCount = ViewBag.DoctorCount as int? ?? 0;
     var specialtyCount = ViewBag.SpecialtyCount as int? ?? 0;
     var featured = ViewBag.FeaturedDoctor as MediCare.Services.DTOs.DoctorDto;
-    string Initials(string fullName) => string.Concat(fullName.Replace("Dr.", "")
-        .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
 }
 <div class="vt-landing">
     <div class="vt-landing__inner">
@@ -99,11 +97,11 @@
                 @if (featured is not null)
                 {
                     <a class="vt-doctor-highlight" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@featured.Id">
-                        <div class="vt-doctor-highlight__photo" aria-hidden="true">@Initials(featured.FullName)</div>
+                        <partial name="_VtDoctorAvatar" model='(featured, "vt-doctor-highlight__photo")' />
                         <div>
                             <span class="vt-eyebrow">Verified Specialist</span>
                             <h2 class="vt-doctor-highlight__name">@featured.FullName</h2>
-                            <p class="vt-doctor-highlight__meta">@featured.Specialty • EGP @featured.ConsultationFee.ToString("0")</p>
+                            <p class="vt-doctor-highlight__meta">@featured.Specialty • EGP @featured.ConsultationFee.ToString("0")@(featured.AverageRating is { } avg ? $" • {avg:0.0} ★" : "")</p>
                         </div>
                     </a>
                 }

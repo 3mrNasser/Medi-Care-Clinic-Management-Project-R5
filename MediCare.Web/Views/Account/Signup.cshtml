@@ -1,6 +1,7 @@
-@* 04 â€” Sign up (step 2, after Select Role)
+@* 04 — Sign up (step 2, after Select Role)
    Reached as /Account/Signup?role=Patient|Doctor (defaults to Patient). Pharmacist/Admin cannot sign up here.
-   Fields posted: Role (hidden), FullName, Email, Password, ConfirmPassword
+   Fields posted: Role (hidden), FullName, Email, Password, ConfirmPassword;
+   doctors also: Specialty, ClinicAddress, ConsultationFee, ClinicPhone, YearsOfExperience, Bio, Photo (file)
    Security: the backend must not trust Role=Admin from this form (see docs/VITALA-FRONTEND.md).
    When the POST action returns View(model) after a failed signup, this view keeps the posted
    Role, FullName and Email (from Model, else ModelState) and shows server field errors.
@@ -25,14 +26,17 @@
     var allowedRoles = new[] { "Patient", "Doctor" };
     var requested = Posted("Role") ?? Context.Request.Query["role"].ToString();
     var role = allowedRoles.FirstOrDefault(r => r.Equals(requested, StringComparison.OrdinalIgnoreCase)) ?? "Patient";
+    var isDoctor = role == "Doctor";
+    var specialties = ViewBag.Specialties as IEnumerable<string> ?? Enumerable.Empty<string>();
+    if (isDoctor) { ViewData["AuthPanelTitle"] = "Join Vitala as a Doctor"; }
 }
 <h1 class="vt-auth__title">Sign up</h1>
 <p class="vt-auth__lead">
-    Signing up as <strong>@role</strong> Â·
+    Signing up as <strong>@role</strong> ·
     <a class="vt-link-strong" asp-controller="Account" asp-action="SelectRole" asp-route-role="@role">Change</a>
 </p>
 
-<form method="post" asp-controller="Account" asp-action="Signup" novalidate>
+<form method="post" asp-controller="Account" asp-action="Signup" enctype="multipart/form-data" novalidate>
     <div asp-validation-summary="ModelOnly" class="vt-field-error"></div>
     <input type="hidden" name="Role" value="@role" />
 
@@ -78,10 +82,82 @@
         <span class="vt-field-error" data-valmsg-for="ConfirmPassword" data-valmsg-replace="true">@ServerError("ConfirmPassword")</span>
     </div>
 
-    <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-auth__submit">Sign up</button>
+    @if (isDoctor)
+    {
+        <fieldset class="vt-signup-doctor">
+            <legend>Your practice</legend>
+            <p class="vt-signup-doctor__hint">Patients see this when they search and book. An admin reviews it before you appear in search.</p>
+
+            <div class="vt-field">
+                <label class="vt-label" for="Specialty">Specialty</label>
+                <select class="vt-input" id="Specialty" name="Specialty" required
+                        data-val="true" data-val-required="Choose your specialty.">
+                    <option value="">Choose your specialty</option>
+                    @foreach (var s in specialties)
+                    {
+                        <option value="@s" selected="@(s == Posted("Specialty"))">@s</option>
+                    }
+                </select>
+                <span class="vt-field-error" data-valmsg-for="Specialty" data-valmsg-replace="true">@ServerError("Specialty")</span>
+            </div>
+
+            <div class="vt-field">
+                <label class="vt-label" for="ClinicAddress">Clinic address</label>
+                <input class="vt-input" id="ClinicAddress" name="ClinicAddress" type="text" maxlength="250" value="@Posted("ClinicAddress")"
+                       placeholder="e.g. 12 El-Gomhoria St, Mansoura" required
+                       data-val="true" data-val-required="Clinic address is required." />
+                <span class="vt-field-error" data-valmsg-for="ClinicAddress" data-valmsg-replace="true">@ServerError("ClinicAddress")</span>
+            </div>
+
+            <div class="vt-field-row">
+                <div class="vt-field">
+                    <label class="vt-label" for="ConsultationFee">Consultation fee (EGP)</label>
+                    <input class="vt-input" id="ConsultationFee" name="ConsultationFee" type="number" min="1" max="100000" step="1"
+                           value="@Posted("ConsultationFee")" placeholder="e.g. 300" required
+                           data-val="true" data-val-required="Consultation fee is required."
+                           data-val-range="Enter a fee between 1 and 100,000." data-val-range-min="1" data-val-range-max="100000" />
+                    <span class="vt-field-error" data-valmsg-for="ConsultationFee" data-valmsg-replace="true">@ServerError("ConsultationFee")</span>
+                </div>
+                <div class="vt-field">
+                    <label class="vt-label" for="YearsOfExperience">Years of experience <span class="vt-optional">(optional)</span></label>
+                    <input class="vt-input" id="YearsOfExperience" name="YearsOfExperience" type="number" min="0" max="70" step="1"
+                           value="@Posted("YearsOfExperience")" placeholder="e.g. 8"
+                           data-val="true" data-val-range="Enter 0 to 70." data-val-range-min="0" data-val-range-max="70" />
+                    <span class="vt-field-error" data-valmsg-for="YearsOfExperience" data-valmsg-replace="true"></span>
+                </div>
+            </div>
+
+            <div class="vt-field">
+                <label class="vt-label" for="ClinicPhone">Clinic phone <span class="vt-optional">(optional)</span></label>
+                <input class="vt-input" id="ClinicPhone" name="ClinicPhone" type="tel" maxlength="30" autocomplete="tel"
+                       value="@Posted("ClinicPhone")" placeholder="e.g. 0100 123 4567" />
+            </div>
+
+            <div class="vt-field">
+                <label class="vt-label" for="Bio">About you <span class="vt-optional">(optional)</span></label>
+                <textarea class="vt-input" id="Bio" name="Bio" maxlength="1000" rows="3"
+                          placeholder="Your training, what you treat, languages you speak…">@Posted("Bio")</textarea>
+            </div>
+
+            <div class="vt-field">
+                <label class="vt-label" for="Photo">Profile photo <span class="vt-optional">(optional · JPG, PNG or WebP, up to 2 MB)</span></label>
+                <div class="vt-photo-pick">
+                    <span class="vt-photo-pick__preview" data-vt-photo-preview aria-hidden="true"><partial name="_VtIcon" model='"user:28"' /></span>
+                    <input class="vt-input vt-input--file" id="Photo" name="Photo" type="file" accept="image/jpeg,image/png,image/webp" data-vt-photo-input />
+                </div>
+                <span class="vt-field-error" data-valmsg-for="Photo" data-valmsg-replace="true">@ServerError("Photo")</span>
+            </div>
+        </fieldset>
+    }
+
+    <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-auth__submit">@(isDoctor ? "Create doctor account" : "Sign up")</button>
 </form>
 
-<partial name="_GoogleSignIn" />
+@* Google sign-in creates a patient account, so it's only offered on the patient form. *@
+@if (!isDoctor)
+{
+    <partial name="_GoogleSignIn" />
+}
 
 <p class="vt-auth__footer">
     <a asp-controller="Account" asp-action="Login">Already have an account? <strong>Log in</strong></a>

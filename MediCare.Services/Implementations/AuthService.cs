@@ -1,5 +1,6 @@
-﻿using MediCare.Data.Entities;
+using MediCare.Data.Entities;
 using MediCare.Data.Repositories.Interfaces;
+using MediCare.Services.Common;
 using MediCare.Services.DTOs;
 using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,8 @@ public class AuthService : IAuthService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password)
+    public async Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password,
+        DoctorProfileInput? doctor = null, byte[]? photo = null)
     {
         // 1. The role comes from the browser, so check it against a whitelist.
         var roleName = AllowedRoles.FirstOrDefault(r =>
@@ -31,6 +33,29 @@ public class AuthService : IAuthService
 
         email = email.Trim();
         fullName = fullName.Trim();
+
+        // 1b. A doctor gives the profile details up front, so the admin can review and approve right away.
+        string? photoType = null;
+        if (roleName == "Doctor")
+        {
+            if (doctor == null)
+                return AuthResult.Fail("", "Please fill in your specialty, clinic address and consultation fee.");
+            var profileError = DoctorProfileRules.Validate(doctor);
+            if (profileError != null)
+                return AuthResult.Fail("", profileError);
+
+            var allowed = await _unitOfWork.Specializations.FindAsync(s => s.IsActive && s.Name == doctor.Specialty);
+            if (!allowed.Any())
+                return AuthResult.Fail("Specialty", "Choose a specialty from the list.");
+
+            if (photo is { Length: > 0 })
+            {
+                var (type, photoError) = DoctorProfileRules.CheckPhoto(photo);
+                if (photoError != null)
+                    return AuthResult.Fail("Photo", photoError);
+                photoType = type;
+            }
+        }
 
         // 2. Email must be unique.
         if (await _userManager.FindByEmailAsync(email) != null)
@@ -50,22 +75,23 @@ public class AuthService : IAuthService
             return FromIdentity(roleResult);
         }
 
-        // 5. A doctor also gets an empty profile, waiting for admin approval.
+        // 5. A doctor also gets their profile (with the details above), waiting for admin approval.
         if (roleName == "Doctor")
         {
-            var profile = new DoctorProfile
-            {
-                UserId = user.Id,
-                Specialty = "",
-                ClinicAddress = "",
-                ConsultationFee = 0,
-                IsApproved = false
-            };
+            var profile = new DoctorProfile { UserId = user.Id, IsApproved = false };
+            DoctorService.Apply(profile, doctor!);
+            if (photoType != null)
+                profile.PhotoUpdatedAtUtc = DateTime.UtcNow;
 
             try
             {
                 await _unitOfWork.Doctors.AddAsync(profile);
                 await _unitOfWork.SaveChangesAsync();
+                if (photoType != null)
+                {
+                    await _unitOfWork.DoctorPhotos.AddAsync(new DoctorPhoto { DoctorProfileId = profile.Id, Content = photo!, ContentType = photoType });
+                    await _unitOfWork.SaveChangesAsync();
+                }
             }
             catch (Exception)
             {

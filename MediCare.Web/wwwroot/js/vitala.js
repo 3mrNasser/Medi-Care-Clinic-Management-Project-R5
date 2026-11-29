@@ -339,3 +339,20 @@
     });
   });
 })();
+
+/* Photo inputs ([data-vt-photo-input]): show the chosen image in the nearest [data-vt-photo-preview]. */
+(function () {
+  document.querySelectorAll('[data-vt-photo-input]').forEach((input) => {
+    const box = input.closest('.vt-photo-pick, .vt-field, .vt-card');
+    const preview = box && box.querySelector('[data-vt-photo-preview]');
+    if (!preview) return;
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = URL.createObjectURL(file);
+      preview.replaceChildren(img);
+    });
+  });
+})();

@@ -29,4 +29,30 @@
             </form>
         }
     </div>
+
+    @if (Model.Status == AppointmentStatus.Completed)
+    {
+        var ratings = ViewBag.Ratings as IReadOnlyDictionary<int, int>;
+        if (ratings is not null && ratings.TryGetValue(Model.Id, out var given))
+        {
+            <p class="vt-rated">You rated this visit <span class="vt-stars__icon" aria-label="@given out of 5">@(new string('★', given))@(new string('☆', 5 - given))</span></p>
+        }
+        else
+        {
+            <form method="post" asp-controller="MyAppointments" asp-action="Rate" class="vt-rate">
+                <input type="hidden" name="appointmentId" value="@Model.Id" />
+                <span class="vt-rate__label" id="rate-label-@Model.Id">Rate your visit</span>
+                @* Stars are in reverse order so CSS can light up the hovered star and the ones before it. *@
+                <fieldset class="vt-rate__stars" aria-labelledby="rate-label-@Model.Id">
+                    @for (var star = 5; star >= 1; star--)
+                    {
+                        <input type="radio" id="rate-@Model.Id-@star" name="rating" value="@star" required />
+                        <label for="rate-@Model.Id-@star" title="@star @(star == 1 ? "star" : "stars")">★<span class="vt-sr-only">@star @(star == 1 ? "star" : "stars")</span></label>
+                    }
+                </fieldset>
+                <input class="vt-input vt-rate__comment" name="comment" maxlength="500" placeholder="Add a comment (optional)" aria-label="Comment" />
+                <button type="submit" class="vt-btn vt-btn--primary vt-btn--xs">Submit</button>
+            </form>
+        }
+    }
 </article>

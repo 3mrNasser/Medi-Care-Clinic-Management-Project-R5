@@ -908,3 +908,65 @@ a.vt-doctor-highlight { transition: background-color .15s; }
 a.vt-doctor-highlight:hover { background: rgba(15, 23, 80, .75); }
 .vt-role-card:has(input:checked), .vt-role-card.is-selected { transform: none; }
 [data-theme="dark"] .vt-sidebar__link.is-active { color: #14248A; }
+
+/* =========================================================================
+   Doctor sign-up details, profile photo, ratings
+   ========================================================================= */
+.vt-signup-doctor { margin: 22px 0 0; padding: 20px 18px 6px; border: 1.5px solid var(--vt-border); border-radius: var(--vt-radius-lg); min-width: 0; }
+.vt-signup-doctor legend { padding: 0 8px; font: 700 15px/1 var(--vt-font-display); color: var(--vt-primary); }
+.vt-signup-doctor__hint { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--vt-text-muted); }
+.vt-optional { font-weight: 400; color: var(--vt-text-muted); }
+.vt-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .vt-field-row { grid-template-columns: 1fr; } }
+textarea.vt-input { height: auto; min-height: 84px; padding: 12px 14px; resize: vertical; font-family: var(--vt-font); }
+
+.vt-photo-pick { display: flex; align-items: center; gap: 14px; }
+.vt-photo-pick__preview { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; overflow: hidden;
+  background: #EEF2FF; color: var(--vt-primary); }
+.vt-photo-pick__preview img { width: 100%; height: 100%; object-fit: cover; }
+.vt-photo-pick .vt-input--file { flex: 1; min-width: 0; height: auto; padding: 10px; }
+[data-theme="dark"] .vt-photo-pick__preview { background: rgba(142, 162, 255, .12); color: #C7D2FE; }
+
+/* Doctor avatar: photo when there is one, initials otherwise */
+.vt-avatar-img { object-fit: cover; padding: 0; background: #fff; }
+.vt-initials.vt-avatar-img, .vt-doc-summary__avatar.vt-avatar-img { display: block; }
+
+/* Rating */
+.vt-stars { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--vt-text); white-space: nowrap; }
+.vt-stars__icon { color: #F59E0B; letter-spacing: 1px; }
+.vt-stars__count { font-weight: 400; color: var(--vt-text-muted); }
+.vt-stars--new { color: var(--vt-text-muted); font-weight: 500; }
+
+.vt-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--vt-border); }
+.vt-rate__label { font-size: 13px; font-weight: 600; color: var(--vt-text); }
+.vt-rate__stars { display: inline-flex; flex-direction: row-reverse; border: 0; margin: 0; padding: 0; }
+.vt-rate__stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vt-rate__stars label { cursor: pointer; font-size: 24px; line-height: 1; padding: 0 2px; color: #CBD5E1; transition: color .1s; }
+.vt-rate__stars label:hover, .vt-rate__stars label:hover ~ label,
+.vt-rate__stars input:checked ~ label { color: #F59E0B; }
+.vt-rate__stars input:focus-visible + label { outline: 2px solid var(--vt-sky); outline-offset: 2px; border-radius: 4px; }
+.vt-rate__comment { flex: 1 1 220px; min-width: 0; height: 36px !important; padding: 0 12px !important; font-size: 13px !important; }
+[data-theme="dark"] .vt-rate__stars label { color: #475569; }
+[data-theme="dark"] .vt-rate__stars label:hover, [data-theme="dark"] .vt-rate__stars label:hover ~ label,
+[data-theme="dark"] .vt-rate__stars input:checked ~ label { color: #F59E0B; }
+.vt-row > .vt-rate, .vt-row > .vt-rated { grid-column: 1 / -1; }
+.vt-rated { margin: 0; font-size: 13px; color: var(--vt-text-muted); }
+
+/* Doctor details and reviews on the booking page */
+.vt-doc-about { display: grid; gap: 10px; margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--vt-slate); }
+.vt-doc-about p { margin: 0; }
+.vt-doc-about__facts { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--vt-text-muted); }
+.vt-doc-about__facts span { display: inline-flex; align-items: center; gap: 5px; }
+.vt-reviews { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.vt-review { padding: 12px 14px; border: 1px solid var(--vt-border); border-radius: 12px; }
+.vt-review__head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.vt-review__head strong { color: var(--vt-text); }
+.vt-review__date { color: var(--vt-text-muted); }
+.vt-review p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--vt-slate); }
+.vt-photo-pick__form { flex: 1; min-width: 0; gap: 8px; }
+.vt-photo-pick__form .vt-btn { justify-self: start; }
+.vt-hint { margin: 10px 0 0; font-size: 13px; }
+.vt-admin-doc { display: flex; align-items: flex-start; gap: 10px; }
+.vt-admin-doc__bio { margin-top: 6px; max-width: 320px; font-size: 13px; color: var(--vt-slate); }
+.vt-admin-doc__bio summary { cursor: pointer; color: var(--vt-blue); }
+.vt-doctor-highlight__photo.vt-avatar-img { object-fit: cover; }

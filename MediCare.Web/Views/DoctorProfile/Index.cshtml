@@ -1,5 +1,6 @@
 @model MediCare.Services.DTOs.DoctorDto
-@* Doctor profile — GET /DoctorProfile, POST DoctorProfile/Save (specialty, clinicAddress, consultationFee). Vitala style. *@
+@* Doctor profile — GET /DoctorProfile, POST DoctorProfile/Save (specialty, clinicAddress, consultationFee, clinicPhone,
+   yearsOfExperience, bio), POST DoctorProfile/UploadPhoto (photo file), POST DoctorProfile/RemovePhoto. Vitala style. *@
 @{
     Layout = "_DashboardLayout";
     ViewData["Title"] = "My profile";
@@ -57,10 +58,27 @@
                 <input class="vt-input vt-input--sm" id="clinicAddress" name="clinicAddress" value="@Model.ClinicAddress" maxlength="300" required
                        placeholder="e.g. 12 El-Gomhoria St, Mansoura" />
             </div>
+            <div class="vt-field-row">
+                <div class="vt-field">
+                    <label class="vt-label vt-label--sm" for="consultationFee">Consultation fee (EGP)</label>
+                    <input class="vt-input vt-input--sm" id="consultationFee" name="consultationFee" type="number" min="1" max="100000" step="1"
+                           value="@Model.ConsultationFee.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" required />
+                </div>
+                <div class="vt-field">
+                    <label class="vt-label vt-label--sm" for="yearsOfExperience">Years of experience</label>
+                    <input class="vt-input vt-input--sm" id="yearsOfExperience" name="yearsOfExperience" type="number" min="0" max="70" step="1"
+                           value="@Model.YearsOfExperience" />
+                </div>
+            </div>
             <div class="vt-field">
-                <label class="vt-label vt-label--sm" for="consultationFee">Consultation fee (EGP)</label>
-                <input class="vt-input vt-input--sm" id="consultationFee" name="consultationFee" type="number" min="0" max="100000" step="1"
-                       value="@Model.ConsultationFee.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" required />
+                <label class="vt-label vt-label--sm" for="clinicPhone">Clinic phone</label>
+                <input class="vt-input vt-input--sm" id="clinicPhone" name="clinicPhone" type="tel" maxlength="30" value="@Model.ClinicPhone"
+                       placeholder="e.g. 0100 123 4567" />
+            </div>
+            <div class="vt-field">
+                <label class="vt-label vt-label--sm" for="bio">About you</label>
+                <textarea class="vt-input" id="bio" name="bio" maxlength="1000" rows="4"
+                          placeholder="Your training, what you treat, languages you speak…">@Model.Bio</textarea>
             </div>
             <div>
                 <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm">
@@ -71,8 +89,33 @@
     </section>
 
     <aside class="vt-card">
-        <h2 class="vt-card__title">Account</h2>
+        <h2 class="vt-card__title">Photo</h2>
+        <div class="vt-photo-pick">
+            @if (Model.HasPhoto)
+            {
+                <span class="vt-photo-pick__preview" data-vt-photo-preview><img src="@Url.Action("Photo", "Doctors", new { id = Model.Id, v = Model.PhotoVersion })" alt="Your photo" /></span>
+            }
+            else
+            {
+                <span class="vt-photo-pick__preview" data-vt-photo-preview aria-hidden="true"><partial name="_VtIcon" model='"user:28"' /></span>
+            }
+            <form method="post" asp-controller="DoctorProfile" asp-action="UploadPhoto" enctype="multipart/form-data" class="vt-list vt-photo-pick__form">
+                <input class="vt-input vt-input--file" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required data-vt-photo-input
+                       aria-label="Profile photo (JPG, PNG or WebP, up to 2 MB)" />
+                <button type="submit" class="vt-btn vt-btn--primary vt-btn--xs">Upload photo</button>
+            </form>
+        </div>
+        @if (Model.HasPhoto)
+        {
+            <form method="post" asp-controller="DoctorProfile" asp-action="RemovePhoto" class="vt-mt-md" data-vt-confirm="Remove your photo?">
+                <button type="submit" class="vt-btn vt-btn--danger vt-btn--xs">Remove photo</button>
+            </form>
+        }
+        <p class="vt-muted vt-hint">JPG, PNG or WebP, up to 2 MB. Patients see it on your card.</p>
+
+        <h2 class="vt-card__title vt-mt-lg">Account</h2>
         <div class="vt-list">
+            <div class="vt-note"><partial name="_VtIcon" model='"heart:18"' /><span>Rating: <partial name="_VtStars" model="Model" /></span></div>
             <div class="vt-note"><partial name="_VtIcon" model='"user:18"' /><span><strong>@Model.FullName</strong><br />@Model.Email</span></div>
             <div class="vt-note">
                 <partial name="_VtIcon" model='"check-circle:18"' />

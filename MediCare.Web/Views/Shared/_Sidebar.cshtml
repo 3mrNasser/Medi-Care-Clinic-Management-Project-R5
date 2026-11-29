@@ -8,6 +8,7 @@
         : 0;
     // Image = icon exported from Figma; otherwise an inline SVG icon.
     var home          = (Key: "Home",          Text: "Home",          Controller: "Patient",        Action: "Home",          Image: (string?)"~/images/vitala/icon-home.png",          Icon: "home");
+    var findDoctor    = (Key: "Doctors",       Text: "Find Specialist", Controller: "Doctors",      Action: "Index",         Image: (string?)null,                                     Icon: "search");
     var appointments  = (Key: "Appointments",  Text: "Appointments",  Controller: "MyAppointments", Action: "Index",         Image: (string?)null,                                     Icon: "calendar");
     var records       = (Key: "MedicalRecords", Text: "Medical Records", Controller: "MyMedicalRecords", Action: "Index", Image: (string?)null,                             Icon: "history");
     var documents     = (Key: "Documents",      Text: "Documents",       Controller: "Documents",      Action: "Index", Image: (string?)null, Icon: "list");
@@ -15,7 +16,7 @@
     var notifications = (Key: "Notifications", Text: "Notifications", Controller: "Notifications",  Action: "Index",         Image: (string?)"~/images/vitala/icon-notifications.png", Icon: "bell");
 
     // Patient menu (the AI Assistant was removed from scope; Cart is hidden until it does something).
-    var items = new[] { home, appointments, records, documents, profile, notifications };
+    var items = new[] { home, findDoctor, appointments, records, documents, profile, notifications };
 
     // Visitors (not signed in) only reach public pages such as Find Specialist: show those plus Log in / Sign up.
     var signedIn = User.Identity?.IsAuthenticated == true;

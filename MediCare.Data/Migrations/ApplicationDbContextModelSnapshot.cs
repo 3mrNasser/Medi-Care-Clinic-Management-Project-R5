@@ -190,6 +190,25 @@ namespace MediCare.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.DoctorPhoto", b =>
+                {
+                    b.Property<int>("DoctorProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("DoctorProfileId");
+
+                    b.ToTable("DoctorPhotos");
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.DoctorProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -198,10 +217,18 @@ namespace MediCare.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Bio")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("ClinicAddress")
                         .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("ClinicPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<decimal>("ConsultationFee")
                         .HasPrecision(18, 2)
@@ -209,6 +236,9 @@ namespace MediCare.Data.Migrations
 
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PhotoUpdatedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Specialty")
                         .IsRequired()
@@ -219,6 +249,9 @@ namespace MediCare.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int?>("YearsOfExperience")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Specialty");
@@ -227,6 +260,46 @@ namespace MediCare.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("DoctorProfiles");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.DoctorReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.HasIndex("DoctorProfileId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("DoctorReviews");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.DoctorTimeOff", b =>
@@ -694,6 +767,17 @@ namespace MediCare.Data.Migrations
                     b.Navigation("DoctorProfile");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.DoctorPhoto", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.DoctorProfile", "DoctorProfile")
+                        .WithOne()
+                        .HasForeignKey("MediCare.Data.Entities.DoctorPhoto", "DoctorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DoctorProfile");
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.DoctorProfile", b =>
                 {
                     b.HasOne("MediCare.Data.Entities.ApplicationUser", "User")
@@ -703,6 +787,33 @@ namespace MediCare.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.DoctorReview", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.Appointment", "Appointment")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Entities.DoctorProfile", "DoctorProfile")
+                        .WithMany()
+                        .HasForeignKey("DoctorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Entities.ApplicationUser", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+
+                    b.Navigation("DoctorProfile");
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.DoctorTimeOff", b =>
