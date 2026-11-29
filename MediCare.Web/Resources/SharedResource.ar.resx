@@ -1325,6 +1325,9 @@
   <data name="Patients: gender and age" xml:space="preserve">
     <value>المرضى: النوع والعمر</value>
   </data>
+  <data name="Taken from each patient's profile. &quot;Not set&quot; means the patient hasn't filled it in yet." xml:space="preserve">
+    <value>البيانات من الملف الشخصي لكل مريض. "غير محدد" يعني أن المريض لم يُدخلها بعد.</value>
+  </data>
   <data name="PDF" xml:space="preserve">
     <value>PDF</value>
   </data>
