@@ -3,13 +3,13 @@
 {
     <div class="vt-alert vt-alert--success" role="status">
         <partial name="_VtIcon" model='"check-circle:20"' />
-        <span>@success</span>
+        <span>@L.Translate(success)</span>
     </div>
 }
 @if (TempData["Error"] is string error)
 {
     <div class="vt-alert vt-alert--error" role="alert">
         <partial name="_VtIcon" model='"alert:20"' />
-        <span>@error</span>
+        <span>@L.Translate(error)</span>
     </div>
 }

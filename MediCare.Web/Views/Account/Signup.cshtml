@@ -29,54 +29,65 @@
     var isDoctor = role == "Doctor";
     var specialties = ViewBag.Specialties as IEnumerable<string> ?? Enumerable.Empty<string>();
     if (isDoctor) { ViewData["AuthPanelTitle"] = "Join Vitala as a Doctor"; }
+
+    // Errors not tied to one field (e.g. "Could not create the account"), shown as a clear box at the top.
+    var formErrors = ViewData.ModelState.TryGetValue(string.Empty, out var formEntry)
+        ? formEntry!.Errors.Select(e => e.ErrorMessage).ToList()
+        : new List<string>();
 }
-<h1 class="vt-auth__title">Sign up</h1>
+<h1 class="vt-auth__title">@L["Sign up"]</h1>
 <p class="vt-auth__lead">
-    Signing up as <strong>@role</strong> ·
-    <a class="vt-link-strong" asp-controller="Account" asp-action="SelectRole" asp-route-role="@role">Change</a>
+    @L["Signing up as"] <strong>@L[role]</strong> ·
+    <a class="vt-link-strong" asp-controller="Account" asp-action="SelectRole" asp-route-role="@role">@L["Change"]</a>
 </p>
 
-<form method="post" asp-controller="Account" asp-action="Signup" enctype="multipart/form-data" novalidate>
-    <div asp-validation-summary="ModelOnly" class="vt-field-error"></div>
+<form method="post" asp-controller="Account" asp-action="Signup" enctype="multipart/form-data" novalidate data-vt-signup-form>
+    @if (formErrors.Count > 0)
+    {
+        <div class="vt-alert vt-alert--error" role="alert">
+            <partial name="_VtIcon" model='"alert:20"' />
+            <span>@string.Join(" ", formErrors)</span>
+        </div>
+    }
     <input type="hidden" name="Role" value="@role" />
 
     <div class="vt-field">
-        <label class="vt-label" for="FullName">Full Name</label>
+        <label class="vt-label" for="FullName">@L["Full Name"]</label>
         <input class="vt-input" id="FullName" name="FullName" type="text" autocomplete="name" value="@Posted("FullName")" required
                data-val="true"
-               data-val-required="Full name is required."
-               data-val-maxlength="Full name must be 100 characters or fewer." data-val-maxlength-max="100" />
+               data-val-required="@L["Full name is required."]"
+               data-val-maxlength="@L["Full name must be 100 characters or fewer."]" data-val-maxlength-max="100" />
         <span class="vt-field-error" data-valmsg-for="FullName" data-valmsg-replace="true">@ServerError("FullName")</span>
     </div>
 
     <div class="vt-field">
-        <label class="vt-label" for="Email">Email Address</label>
+        <label class="vt-label" for="Email">@L["Email Address"]</label>
         <input class="vt-input" id="Email" name="Email" type="email" autocomplete="email" value="@Posted("Email")" required
                data-val="true"
-               data-val-required="Email is required."
-               data-val-email="Enter a valid email address." />
+               data-val-required="@L["Email is required."]"
+               data-val-email="@L["Enter a valid email address."]" />
         <span class="vt-field-error" data-valmsg-for="Email" data-valmsg-replace="true">@ServerError("Email")</span>
     </div>
 
     <div class="vt-field">
-        <label class="vt-label" for="Password">Password</label>
+        <label class="vt-label" for="Password">@L["Password"]</label>
         <div class="vt-input-wrap">
             <input class="vt-input vt-input--with-icon" id="Password" name="Password" type="password" autocomplete="new-password" required
                    data-val="true"
-                   data-val-required="Password is required."
-                   data-val-minlength="Password must be at least 6 characters." data-val-minlength-min="6" />
+                   data-val-required="@L["Password is required."]"
+                   data-val-minlength="@L["Password must be at least 6 characters."]" data-val-minlength-min="6" />
             <partial name="_PasswordToggle" model='"#Password"' />
         </div>
         <span class="vt-field-error" data-valmsg-for="Password" data-valmsg-replace="true">@ServerError("Password")</span>
     </div>
 
     <div class="vt-field">
-        <label class="vt-label" for="ConfirmPassword">Confirm Password</label>
+        <label class="vt-label" for="ConfirmPassword">@L["Confirm Password"]</label>
         <div class="vt-input-wrap">
             <input class="vt-input vt-input--with-icon" id="ConfirmPassword" name="ConfirmPassword" type="password" autocomplete="new-password" required
                    data-val="true"
-                   data-val-required="Please confirm your password."
-                   data-val-equalto="Passwords do not match." data-val-equalto-other="*.Password" />
+                   data-val-required="@L["Please confirm your password."]"
+                   data-val-equalto="@L["Passwords do not match."]" data-val-equalto-other="*.Password" />
             <partial name="_PasswordToggle" model='"#ConfirmPassword"' />
         </div>
         <span class="vt-field-error" data-valmsg-for="ConfirmPassword" data-valmsg-replace="true">@ServerError("ConfirmPassword")</span>
@@ -85,62 +96,65 @@
     @if (isDoctor)
     {
         <fieldset class="vt-signup-doctor">
-            <legend>Your practice</legend>
-            <p class="vt-signup-doctor__hint">Patients see this when they search and book. An admin reviews it before you appear in search.</p>
+            <legend>@L["Your practice"]</legend>
+            <p class="vt-signup-doctor__hint">@L["Patients see this when they search and book. An admin reviews it before you appear in search."]</p>
 
             <div class="vt-field">
-                <label class="vt-label" for="Specialty">Specialty</label>
+                <label class="vt-label" for="Specialty">@L["Specialty"]</label>
                 <select class="vt-input" id="Specialty" name="Specialty" required
-                        data-val="true" data-val-required="Choose your specialty.">
-                    <option value="">Choose your specialty</option>
+                        data-val="true" data-val-required="@L["Choose your specialty."]">
+                    <option value="">@L["Choose your specialty"]</option>
                     @foreach (var s in specialties)
                     {
-                        <option value="@s" selected="@(s == Posted("Specialty"))">@s</option>
+                        <option value="@s" selected="@(s == Posted("Specialty"))">@L[s]</option>
                     }
                 </select>
                 <span class="vt-field-error" data-valmsg-for="Specialty" data-valmsg-replace="true">@ServerError("Specialty")</span>
             </div>
 
             <div class="vt-field">
-                <label class="vt-label" for="ClinicAddress">Clinic address</label>
+                <label class="vt-label" for="ClinicAddress">@L["Clinic address"]</label>
                 <input class="vt-input" id="ClinicAddress" name="ClinicAddress" type="text" maxlength="250" value="@Posted("ClinicAddress")"
-                       placeholder="e.g. 12 El-Gomhoria St, Mansoura" required
-                       data-val="true" data-val-required="Clinic address is required." />
+                       placeholder="@L["e.g. 12 El-Gomhoria St, Mansoura"]" required
+                       data-val="true" data-val-required="@L["Clinic address is required."]" />
                 <span class="vt-field-error" data-valmsg-for="ClinicAddress" data-valmsg-replace="true">@ServerError("ClinicAddress")</span>
             </div>
 
             <div class="vt-field-row">
                 <div class="vt-field">
-                    <label class="vt-label" for="ConsultationFee">Consultation fee (EGP)</label>
+                    <label class="vt-label" for="ConsultationFee">@L["Consultation fee (EGP)"]</label>
                     <input class="vt-input" id="ConsultationFee" name="ConsultationFee" type="number" min="1" max="100000" step="1"
-                           value="@Posted("ConsultationFee")" placeholder="e.g. 300" required
-                           data-val="true" data-val-required="Consultation fee is required."
-                           data-val-range="Enter a fee between 1 and 100,000." data-val-range-min="1" data-val-range-max="100000" />
+                           value="@Posted("ConsultationFee")" placeholder="@L["e.g. 300"]" required
+                           data-val="true" data-val-required="@L["Consultation fee is required."]"
+                           data-val-range="@L["Enter a fee between 1 and 100,000."]" data-val-range-min="1" data-val-range-max="100000" />
                     <span class="vt-field-error" data-valmsg-for="ConsultationFee" data-valmsg-replace="true">@ServerError("ConsultationFee")</span>
                 </div>
                 <div class="vt-field">
-                    <label class="vt-label" for="YearsOfExperience">Years of experience <span class="vt-optional">(optional)</span></label>
+                    <label class="vt-label" for="YearsOfExperience">@L["Years of experience"] <span class="vt-optional">@L["(optional)"]</span></label>
                     <input class="vt-input" id="YearsOfExperience" name="YearsOfExperience" type="number" min="0" max="70" step="1"
-                           value="@Posted("YearsOfExperience")" placeholder="e.g. 8"
-                           data-val="true" data-val-range="Enter 0 to 70." data-val-range-min="0" data-val-range-max="70" />
-                    <span class="vt-field-error" data-valmsg-for="YearsOfExperience" data-valmsg-replace="true"></span>
+                           value="@Posted("YearsOfExperience")" placeholder="@L["e.g. 8"]"
+                           data-val="true" data-val-range="@L["Enter 0 to 70."]" data-val-range-min="0" data-val-range-max="70" />
+                    <span class="vt-field-error" data-valmsg-for="YearsOfExperience" data-valmsg-replace="true">@ServerError("YearsOfExperience")</span>
                 </div>
             </div>
 
             <div class="vt-field">
-                <label class="vt-label" for="ClinicPhone">Clinic phone <span class="vt-optional">(optional)</span></label>
+                <label class="vt-label" for="ClinicPhone">@L["Clinic phone"] <span class="vt-optional">@L["(optional)"]</span></label>
                 <input class="vt-input" id="ClinicPhone" name="ClinicPhone" type="tel" maxlength="30" autocomplete="tel"
-                       value="@Posted("ClinicPhone")" placeholder="e.g. 0100 123 4567" />
+                       value="@Posted("ClinicPhone")" placeholder="@L["e.g. 0100 123 4567"]"
+                       data-val="true" data-val-regex="@L["Enter a valid clinic phone number."]" data-val-regex-pattern="^[0-9٠-٩+\-\s()]*$" />
+                <span class="vt-field-error" data-valmsg-for="ClinicPhone" data-valmsg-replace="true">@ServerError("ClinicPhone")</span>
             </div>
 
             <div class="vt-field">
-                <label class="vt-label" for="Bio">About you <span class="vt-optional">(optional)</span></label>
+                <label class="vt-label" for="Bio">@L["About you"] <span class="vt-optional">@L["(optional)"]</span></label>
                 <textarea class="vt-input" id="Bio" name="Bio" maxlength="1000" rows="3"
-                          placeholder="Your training, what you treat, languages you speak…">@Posted("Bio")</textarea>
+                          placeholder="@L["Your training, what you treat, languages you speak…"]">@Posted("Bio")</textarea>
+                <span class="vt-field-error" data-valmsg-for="Bio" data-valmsg-replace="true">@ServerError("Bio")</span>
             </div>
 
             <div class="vt-field">
-                <label class="vt-label" for="Photo">Profile photo <span class="vt-optional">(optional · JPG, PNG or WebP, up to 2 MB)</span></label>
+                <label class="vt-label" for="Photo">@L["Profile photo"] <span class="vt-optional">@L["(optional · JPG, PNG or WebP, up to 2 MB)"]</span></label>
                 <div class="vt-photo-pick">
                     <span class="vt-photo-pick__preview" data-vt-photo-preview aria-hidden="true"><partial name="_VtIcon" model='"user:28"' /></span>
                     <input class="vt-input vt-input--file" id="Photo" name="Photo" type="file" accept="image/jpeg,image/png,image/webp" data-vt-photo-input />
@@ -150,7 +164,7 @@
         </fieldset>
     }
 
-    <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-auth__submit">@(isDoctor ? "Create doctor account" : "Sign up")</button>
+    <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-auth__submit">@(isDoctor ? L["Create doctor account"] : L["Sign up"])</button>
 </form>
 
 @* Google sign-in creates a patient account, so it's only offered on the patient form. *@
@@ -159,6 +173,24 @@
     <partial name="_GoogleSignIn" />
 }
 
+@* After a failed sign-up the page reloads at the top; take the user to the first field with an error
+   (password and photo are never sent back, so they must be filled in again). *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <script>
+        (function () {
+            var form = document.querySelector('[data-vt-signup-form]');
+            var err = form && Array.prototype.find.call(form.querySelectorAll('.vt-alert--error, .vt-field-error'),
+                function (el) { return el.textContent.trim().length > 0; });
+            if (!err) return;
+            err.scrollIntoView({ block: 'center' });
+            var field = err.getAttribute('data-valmsg-for');
+            var input = field ? document.getElementById(field) : form.querySelector('#Password');
+            if (input) input.focus({ preventScroll: true });
+        })();
+    </script>
+}
+
 <p class="vt-auth__footer">
-    <a asp-controller="Account" asp-action="Login">Already have an account? <strong>Log in</strong></a>
+    <a asp-controller="Account" asp-action="Login">@L["Already have an account?"] <strong>@L["Log in"]</strong></a>
 </p>

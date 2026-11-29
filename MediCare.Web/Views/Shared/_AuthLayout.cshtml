@@ -12,16 +12,17 @@
             <a class="vt-auth__panel-brand" asp-controller="Home" asp-action="Index">
                 <img src="~/images/vitala/logo.png" width="29" height="31" alt="" /> Vitala
             </a>
-            <h2 class="vt-auth__panel-title">@ViewData["AuthPanelTitle"]</h2>
-            <p class="vt-auth__panel-text">Your clinic visits, records and prescriptions, all in one place.</p>
+            <h2 class="vt-auth__panel-title">@(ViewData["AuthPanelTitle"] is string panelTitle ? L[panelTitle].Value : "")</h2>
+            <p class="vt-auth__panel-text">@L["Your clinic visits, records and prescriptions, all in one place."]</p>
             <ul class="vt-auth__points">
-                <li><partial name="_VtIcon" model='"doctor"' /> Book verified specialists in a few clicks</li>
-                <li><partial name="_VtIcon" model='"history"' /> Keep records and prescriptions together</li>
-                <li><partial name="_VtIcon" model='"bell"' /> Get reminders before every visit</li>
+                <li><partial name="_VtIcon" model='"doctor"' /> @L["Book verified specialists in a few clicks"]</li>
+                <li><partial name="_VtIcon" model='"history"' /> @L["Keep records and prescriptions together"]</li>
+                <li><partial name="_VtIcon" model='"bell"' /> @L["Get reminders before every visit"]</li>
             </ul>
         </div>
     </aside>
     <main class="vt-auth__main">
+        <div class="vt-lang-corner"><partial name="_LangToggle" model='""' /></div>
         <div class="vt-auth__inner">
             @RenderBody()
         </div>

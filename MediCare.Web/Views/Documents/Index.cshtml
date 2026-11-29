@@ -9,24 +9,24 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">My Documents</h1>
-        <p class="vt-page-sub">Test results, X-rays and reports. Your doctors can see them when you book a visit.</p>
+        <h1 class="vt-page-title">@L["My Documents"]</h1>
+        <p class="vt-page-sub">@L["Test results, X-rays and reports. Your doctors can see them when you book a visit."]</p>
     </div>
 </header>
 
 <partial name="_VtAlerts" />
 
 <section class="vt-card">
-    <h2 class="vt-card__title">Upload a file</h2>
+    <h2 class="vt-card__title">@L["Upload a file"]</h2>
     @{ ViewData["Controller"] = "Documents"; ViewData["Action"] = "Upload"; }
     <partial name="_DocumentUpload" model="(IEnumerable<string>)ViewBag.Categories" view-data="ViewData" />
 </section>
 
 <section class="vt-card">
-    <h2 class="vt-card__title">Files (@Model.Count)</h2>
+    <h2 class="vt-card__title">@L["Files ({0})", Model.Count]</h2>
     <partial name="_DocumentList" model="Model" view-data="ViewData" />
 </section>

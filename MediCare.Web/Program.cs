@@ -8,9 +8,12 @@ using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Hubs;
 using MediCare.Web.Infrastructure;
+using MediCare.Web.Localization;
 using MediCare.Web.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,7 +59,18 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Add services to the container.
 // A form opened before a restart (or long ago) goes back to its page with a message instead of a bare 400.
-builder.Services.AddControllersWithViews(options => options.Filters.Add<MediCare.Web.Security.ExpiredFormFilter>());
+// English / Arabic: strings come from Resources/SharedResource.ar.resx; the header toggle saves the choice in a cookie.
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.AddSingleton<IStringLocalizer<MediCare.Web.SharedResource>, SharedLocalizer>();
+// Write Arabic as text in the HTML instead of &#x...; codes (HTML-special characters are still escaped).
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
+builder.Services.Configure<RequestLocalizationOptions>(Lang.Configure);
+builder.Services.AddControllersWithViews(options => options.Filters.Add<MediCare.Web.Security.ExpiredFormFilter>())
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(MediCare.Web.SharedResource)));
+builder.Services.AddOptions<MvcOptions>().Configure<IStringLocalizerFactory>((options, factory) =>
+    Lang.LocalizeModelBinding(options.ModelBindingMessageProvider, factory.Create(typeof(MediCare.Web.SharedResource))));
 
 // Keep the Data Protection keys in the database. Without this the shared host makes new keys on every
 // restart (the free plan restarts when idle), which logs everyone out and breaks every open form (HTTP 400).
@@ -139,6 +153,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

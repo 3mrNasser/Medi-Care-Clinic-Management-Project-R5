@@ -24,7 +24,7 @@
     if (string.IsNullOrEmpty(returnUrl) || !Url.IsLocalUrl(returnUrl)) { returnUrl = null; }
     ViewData["ReturnUrl"] = returnUrl; // used by _GoogleSignIn
 }
-<h1 class="vt-auth__title">Log in</h1>
+<h1 class="vt-auth__title">@L["Log in"]</h1>
 <partial name="_VtAlerts" />
 
 <form method="post" asp-controller="Account" asp-action="Login" novalidate>
@@ -35,31 +35,31 @@
     }
 
     <div class="vt-field">
-        <label class="vt-label" for="Email">Email Address</label>
+        <label class="vt-label" for="Email">@L["Email Address"]</label>
         <input class="vt-input" id="Email" name="Email" type="email" autocomplete="email" value="@Posted("Email")" required
-               data-val="true" data-val-required="Email is required." data-val-email="Enter a valid email address." />
+               data-val="true" data-val-required="@L["Email is required."]" data-val-email="@L["Enter a valid email address."]" />
         <span class="vt-field-error" data-valmsg-for="Email" data-valmsg-replace="true">@ServerError("Email")</span>
     </div>
 
     <div class="vt-field">
-        <label class="vt-label" for="Password">Password</label>
+        <label class="vt-label" for="Password">@L["Password"]</label>
         <div class="vt-input-wrap">
             <input class="vt-input vt-input--with-icon" id="Password" name="Password" type="password" autocomplete="current-password" required
-                   data-val="true" data-val-required="Password is required." />
+                   data-val="true" data-val-required="@L["Password is required."]" />
             <partial name="_PasswordToggle" model='"#Password"' />
         </div>
         <span class="vt-field-error" data-valmsg-for="Password" data-valmsg-replace="true">@ServerError("Password")</span>
     </div>
 
     <div class="vt-auth__row-end">
-        <a class="vt-link-muted" asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
+        <a class="vt-link-muted" asp-controller="Account" asp-action="ForgotPassword">@L["Forgot password?"]</a>
     </div>
 
-    <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-auth__submit">Log in</button>
+    <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-auth__submit">@L["Log in"]</button>
 </form>
 
 <partial name="_GoogleSignIn" />
 
 <p class="vt-auth__footer">
-    <a asp-controller="Account" asp-action="SelectRole">Don’t have an account? <strong>Sign up</strong></a>
+    <a asp-controller="Account" asp-action="SelectRole">@L["Don’t have an account?"] <strong>@L["Sign up"]</strong></a>
 </p>

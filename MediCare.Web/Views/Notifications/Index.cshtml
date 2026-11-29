@@ -9,13 +9,13 @@
     var unread = Model.Count(n => !n.IsRead);
     var isDoctor = User.IsInRole("Doctor");
 
-    static string Ago(DateTime utc)
+    string Ago(DateTime utc)
     {
         var span = DateTime.UtcNow - utc;
-        if (span.TotalMinutes < 1) return "just now";
-        if (span.TotalMinutes < 60) return $"{(int)span.TotalMinutes} min ago";
-        if (span.TotalHours < 24) return $"{(int)span.TotalHours} h ago";
-        if (span.TotalDays < 7) return $"{(int)span.TotalDays} d ago";
+        if (span.TotalMinutes < 1) return L["just now"];
+        if (span.TotalMinutes < 60) return L["{0} min ago", (int)span.TotalMinutes];
+        if (span.TotalHours < 24) return L["{0} h ago", (int)span.TotalHours];
+        if (span.TotalDays < 7) return L["{0} d ago", (int)span.TotalDays];
         return utc.ToLocalTime().ToString("d MMM yyyy");
     }
     static string IconFor(string type) => type switch
@@ -35,19 +35,19 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Notifications</h1>
-        <p class="vt-page-sub">@(unread == 0 ? "You're all caught up." : $"{unread} unread")</p>
+        <h1 class="vt-page-title">@L["Notifications"]</h1>
+        <p class="vt-page-sub">@(unread == 0 ? L["You're all caught up."] : L["{0} unread", unread])</p>
     </div>
     @if (unread > 0)
     {
         <div class="vt-page-actions">
             <form method="post" asp-controller="Notifications" asp-action="MarkAllRead" class="vt-inline-form">
                 <button type="submit" class="vt-btn vt-btn--outline vt-btn--sm">
-                    <partial name="_VtIcon" model='"check-circle:18"' /> Mark all as read
+                    <partial name="_VtIcon" model='"check-circle:18"' /> @L["Mark all as read"]
                 </button>
             </form>
         </div>
@@ -60,18 +60,18 @@
 {
     <section class="vt-empty">
         <span class="vt-empty__icon"><img src="~/images/vitala/icon-notifications.png" width="39" height="39" alt="" /></span>
-        <h2 class="vt-empty__title">No notifications yet</h2>
+        <h2 class="vt-empty__title">@L["No notifications yet"]</h2>
         <p class="vt-empty__text">
-            @(isDoctor ? "New appointment requests, changes and cancellations will appear here."
-                       : "Confirmations, reminders and updates about your appointments will appear here.")
+            @(isDoctor ? L["New appointment requests, changes and cancellations will appear here."]
+                       : L["Confirmations, reminders and updates about your appointments will appear here."])
         </p>
         @if (isDoctor)
         {
-            <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="DoctorAppointments" asp-action="Index">My appointments</a>
+            <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="DoctorAppointments" asp-action="Index">@L["My appointments"]</a>
         }
         else
         {
-            <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Patient" asp-action="Home">Back to Home</a>
+            <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Patient" asp-action="Home">@L["Back to Home"]</a>
         }
     </section>
 }
@@ -88,10 +88,10 @@ else
                         </span>
                         <span class="vt-notif__body">
                             <span class="vt-notif__title">
-                                @n.Title
-                                @if (!n.IsRead) { <span class="vt-notif__dot"><span class="vt-sr-only">Unread</span></span> }
+                                @L.Translate(n.Title)
+                                @if (!n.IsRead) { <span class="vt-notif__dot"><span class="vt-sr-only">@L["Unread"]</span></span> }
                             </span>
-                            <span class="vt-notif__msg">@n.Message</span>
+                            <span class="vt-notif__msg">@L.Translate(n.Message)</span>
                             <span class="vt-notif__time">@Ago(n.CreatedAtUtc)</span>
                         </span>
                         <span class="vt-notif__go" aria-hidden="true"><partial name="_VtIcon" model='"arrow-right:18"' /></span>

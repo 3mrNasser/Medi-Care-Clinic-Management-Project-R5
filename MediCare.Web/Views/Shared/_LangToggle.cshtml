@@ -1,0 +1,20 @@
+@model string
+@*
+    Language toggle (English ⇄ العربية) for the top of every page. Posts to Language/Set, which saves the
+    choice in a cookie and comes back to this page. Model = extra CSS class: "" on light backgrounds,
+    "vt-lang--light" on the blue gradient.
+        <partial name="_LangToggle" model='""' />
+*@
+@{
+    var toArabic = !Lang.IsArabic;
+}
+<form class="vt-lang @Model" method="post" asp-controller="Language" asp-action="Set">
+    <input type="hidden" name="culture" value="@Lang.Other" />
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <button type="submit" class="vt-lang__btn" title="@(toArabic ? "Switch to Arabic" : "التبديل إلى الإنجليزية")">
+        <svg class="vt-lang__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
+        </svg>
+        <span class="vt-lang__text" lang="@(toArabic ? "ar" : "en")">@(toArabic ? "العربية" : "English")</span>
+    </button>
+</form>

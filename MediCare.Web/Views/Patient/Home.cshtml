@@ -16,7 +16,7 @@
     string WhenText(DateOnly date, TimeOnly time)
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var day = date == today ? "Today" : date == today.AddDays(1) ? "Tomorrow" : date.ToString("ddd, d MMM");
+        var day = date == today ? L["Today"].Value : date == today.AddDays(1) ? L["Tomorrow"].Value : date.ToString("ddd, d MMM");
         return $"{day}, {time.ToString("h:mm tt")}";
     }
 
@@ -32,7 +32,7 @@
     <div class="vt-user">
         <div class="vt-avatar"><img src="~/images/vitala/patient-avatar.png" width="53" height="53" alt="" /></div>
         <div>
-            <h1 class="vt-user__name">Hello, @firstName</h1>
+            <h1 class="vt-user__name">@L["Hello, {0}", firstName]</h1>
             @* The Figma location line needs a patient address, which the account doesn't store yet. *@
         </div>
     </div>
@@ -40,17 +40,17 @@
     <div class="vt-topbar__actions">
         @* Searches doctors by name using the existing Doctors/Index?name=... filter *@
         <form class="vt-search" role="search" method="get" asp-controller="Doctors" asp-action="Index">
-            <label for="vt-q" class="vt-sr-only">Search doctors</label>
+            <label for="vt-q" class="vt-sr-only">@L["Search doctors"]</label>
             <partial name="_VtIcon" model='"search:20"' />
-            <input id="vt-q" name="name" type="search" placeholder="Search doctors..." />
+            <input id="vt-q" name="name" type="search" placeholder="@L["Search doctors..."]" />
         </form>
-        <a class="vt-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+        <a class="vt-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="@L["Notifications"]">
             <partial name="_VtIcon" model='"bell:24"' />
             @* Green dot only when there are unread notifications (vitala.js shows it when one arrives live). *@
             <span class="vt-icon-btn__dot" data-vt-unread-dot hidden="@(ViewBag.UnreadCount is int u ? u == 0 : true)"></span>
         </a>
         @* Figma "foundation:indent-more": collapses the sidebar (opens it on small screens) *@
-        <button type="button" class="vt-icon-btn" data-vt-sidebar-toggle aria-controls="vt-sidebar" aria-label="Toggle menu">
+        <button type="button" class="vt-icon-btn" data-vt-sidebar-toggle aria-controls="vt-sidebar" aria-label="@L["Toggle menu"]">
             <partial name="_VtIcon" model='"indent:26"' />
         </button>
     </div>
@@ -58,9 +58,9 @@
 
 <section class="vt-banner">
     <div>
-        <h2 class="vt-banner__title">Medical Checks!</h2>
-        <p class="vt-banner__text">Check your health condition regularly to minimize the incidence of disease in the future.</p>
-        <a class="vt-btn vt-btn--white" asp-controller="Doctors" asp-action="Index">Check Now</a>
+        <h2 class="vt-banner__title">@L["Medical Checks!"]</h2>
+        <p class="vt-banner__text">@L["Check your health condition regularly to minimize the incidence of disease in the future."]</p>
+        <a class="vt-btn vt-btn--white" asp-controller="Doctors" asp-action="Index">@L["Check Now"]</a>
     </div>
     <div class="vt-banner__art" aria-hidden="true">
         <img src="~/images/vitala/banner-doctor.png" width="135" height="190" alt="" />
@@ -69,8 +69,8 @@
 
 <section aria-labelledby="vt-specialties-title">
     <div class="vt-section-head">
-        <h2 class="vt-section-title" id="vt-specialties-title">Top Specialties</h2>
-        <a class="vt-link-strong" asp-controller="Doctors" asp-action="Index">See all</a>
+        <h2 class="vt-section-title" id="vt-specialties-title">@L["Top Specialties"]</h2>
+        <a class="vt-link-strong" asp-controller="Doctors" asp-action="Index">@L["See all"]</a>
     </div>
     <div class="vt-specialties">
         @foreach (var s in services)
@@ -86,33 +86,33 @@
                         <partial name="_VtIcon" model='s.Icon + ":34"' />
                     }
                 </span>
-                @s.Name
+                @L[s.Name]
             </a>
         }
     </div>
 </section>
 
-<section class="vt-appointment" aria-label="Upcoming appointment">
+<section class="vt-appointment" aria-label="@L["Upcoming appointment"]">
     @if (next is not null)
     {
         <div>
-            <span class="vt-eyebrow">Upcoming Appointment@(next.Status == AppointmentStatus.Pending ? " · waiting for confirmation" : "")</span>
+            <span class="vt-eyebrow">@L["Upcoming Appointment"]@(next.Status == AppointmentStatus.Pending ? " · " + L["waiting for confirmation"] : "")</span>
             <h3 class="vt-appointment__doctor">
-                @next.DoctorName@(string.IsNullOrWhiteSpace(nextDoctor?.Specialty) ? "" : $" — {nextDoctor!.Specialty}")
+                @next.DoctorName@(string.IsNullOrWhiteSpace(nextDoctor?.Specialty) ? "" : " — " + L[nextDoctor!.Specialty])
             </h3>
             <span class="vt-appointment__meta">
                 @WhenText(next.Date, next.StartTime)@(string.IsNullOrWhiteSpace(nextDoctor?.ClinicAddress) ? "" : $" • {nextDoctor!.ClinicAddress}")
             </span>
         </div>
-        <a class="vt-chip-link" asp-controller="MyAppointments" asp-action="Index">View Details</a>
+        <a class="vt-chip-link" asp-controller="MyAppointments" asp-action="Index">@L["View Details"]</a>
     }
     else
     {
         <div>
-            <span class="vt-eyebrow">Upcoming Appointment</span>
-            <h3 class="vt-appointment__doctor">No upcoming appointments</h3>
-            <span class="vt-appointment__meta">Find a specialist and book a time that suits you.</span>
+            <span class="vt-eyebrow">@L["Upcoming Appointment"]</span>
+            <h3 class="vt-appointment__doctor">@L["No upcoming appointments"]</h3>
+            <span class="vt-appointment__meta">@L["Find a specialist and book a time that suits you."]</span>
         </div>
-        <a class="vt-chip-link" asp-controller="Doctors" asp-action="Index">Book now</a>
+        <a class="vt-chip-link" asp-controller="Doctors" asp-action="Index">@L["Book now"]</a>
     }
 </section>

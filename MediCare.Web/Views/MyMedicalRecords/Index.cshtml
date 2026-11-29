@@ -8,35 +8,35 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Medical Records</h1>
-        <p class="vt-page-sub">Diagnoses and notes from your completed visits.</p>
+        <h1 class="vt-page-title">@L["Medical Records"]</h1>
+        <p class="vt-page-sub">@L["Diagnoses and notes from your completed visits."]</p>
     </div>
     <div class="vt-page-actions vt-no-print">
         <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="MyPrescriptions" asp-action="Index">
-            <partial name="_VtIcon" model='"pill:18"' /> My prescriptions
+            <partial name="_VtIcon" model='"pill:18"' /> @L["My prescriptions"]
         </a>
         @if (Model.Any())
         {
             <button type="button" class="vt-btn vt-btn--primary vt-btn--sm" onclick="window.print()">
-                <partial name="_VtIcon" model='"print:18"' /> Print
+                <partial name="_VtIcon" model='"print:18"' /> @L["Print"]
             </button>
         }
     </div>
 </header>
 
-<p class="vt-print-only vt-muted">vitala · Printed @DateTime.Now.ToString("d MMM yyyy")</p>
+<p class="vt-print-only vt-muted">vitala · @L["Printed {0}", DateTime.Now.ToString("d MMM yyyy")]</p>
 
 @if (!Model.Any())
 {
     <section class="vt-empty">
         <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"history:30"' /></span>
-        <h2 class="vt-empty__title">No medical records yet</h2>
-        <p class="vt-empty__text">After a visit, your doctor's diagnosis and notes show up here.</p>
-        <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="MyAppointments" asp-action="Index">My appointments</a>
+        <h2 class="vt-empty__title">@L["No medical records yet"]</h2>
+        <p class="vt-empty__text">@L["After a visit, your doctor's diagnosis and notes show up here."]</p>
+        <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="MyAppointments" asp-action="Index">@L["My appointments"]</a>
     </section>
 }
 
@@ -45,27 +45,27 @@
     <section class="vt-card vt-rx">
         <div class="vt-rx__head">
             <div>
-                <span class="vt-eyebrow">Visit</span>
+                <span class="vt-eyebrow">@L["Visit"]</span>
                 <h2 class="vt-rx__doctor">@r.DoctorName</h2>
             </div>
             <span class="vt-muted"><partial name="_VtIcon" model='"calendar:15"' /> @r.Date.ToString("d MMM yyyy")</span>
         </div>
 
         <dl class="vt-record">
-            <dt>Diagnosis</dt>
+            <dt>@L["Diagnosis"]</dt>
             <dd><strong>@r.Diagnosis</strong></dd>
             @if (!string.IsNullOrWhiteSpace(r.Notes))
             {
-                <dt>Notes</dt>
+                <dt>@L["Notes"]</dt>
                 <dd class="vt-record__notes">@r.Notes</dd>
             }
         </dl>
 
         <p class="vt-record__meta vt-muted">
-            Written @r.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy")
+            @L["Written {0}", r.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy")]
             @if (r.UpdatedAtUtc is not null)
             {
-                <text> · Updated @r.UpdatedAtUtc.Value.ToLocalTime().ToString("d MMM yyyy")</text>
+                <text> · @L["Updated {0}", r.UpdatedAtUtc.Value.ToLocalTime().ToString("d MMM yyyy")]</text>
             }
         </p>
     </section>

@@ -16,16 +16,17 @@
     if (!roles.Any(r => r.Value.Equals(selected, StringComparison.OrdinalIgnoreCase))) selected = "Patient";
 }
 <main class="vt-role-page">
-    <h1 class="vt-role-page__title">Welcome</h1>
-    <p class="vt-role-page__sub">Select your role to continue to your workspace</p>
+    <div class="vt-lang-corner"><partial name="_LangToggle" model='""' /></div>
+    <h1 class="vt-role-page__title">@L["Welcome"]</h1>
+    <p class="vt-role-page__sub">@L["Select your role to continue to your workspace"]</p>
 
     <form class="vt-role-form" method="get" asp-controller="Account" asp-action="Signup" data-vt-role-form>
         <fieldset class="vt-role-grid vt-role-grid--2x2">
-            <legend class="vt-sr-only">Role</legend>
+            <legend class="vt-sr-only">@L["Role"]</legend>
             @foreach (var role in roles)
             {
                 <label class="vt-role-card">
-                    <input type="radio" name="role" value="@role.Value" data-label="@role.Value"
+                    <input type="radio" name="role" value="@role.Value" data-label="@L[role.Value]"
                            checked="@role.Value.Equals(selected, StringComparison.OrdinalIgnoreCase)" />
                     <span class="vt-role-card__icon">
                         @if (role.Image is not null)
@@ -38,20 +39,20 @@
                         }
                     </span>
                     <span class="vt-role-card__text">
-                        <span class="vt-role-card__label">@role.Value</span>
-                        <span class="vt-role-card__desc">@role.Desc</span>
+                        <span class="vt-role-card__label">@L[role.Value]</span>
+                        <span class="vt-role-card__desc">@L[role.Desc]</span>
                     </span>
                 </label>
             }
         </fieldset>
 
         <button type="submit" class="vt-btn vt-btn--primary vt-role-submit">
-            Continue as <span data-vt-role-label>@selected</span>
+            @L["Continue as"] <span data-vt-role-label>@L[selected]</span>
             <partial name="_VtIcon" model='"arrow-right:20"' />
         </button>
     </form>
 
     <p class="vt-role-page__login">
-        Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a>
+        @L["Already have an account?"] <a asp-controller="Account" asp-action="Login">@L["Log in"]</a>
     </p>
 </main>

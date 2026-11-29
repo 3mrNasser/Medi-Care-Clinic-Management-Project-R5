@@ -8,55 +8,56 @@
     ViewData["SidebarRole"] = "Doctor";
     // Week starting Saturday (Egypt); values posted are the DayOfWeek names the backend expects.
     var week = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+    string dayName(DayOfWeek d) => System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(d);
     var byDay = Model.GroupBy(s => s.DayOfWeek).ToDictionary(g => g.Key, g => g.OrderBy(s => s.StartTime).ToList());
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Working Hours</h1>
-        <p class="vt-page-sub">Patients can only book inside these hours, in 30-minute slots.</p>
+        <h1 class="vt-page-title">@L["Working Hours"]</h1>
+        <p class="vt-page-sub">@L["Patients can only book inside these hours, in 30-minute slots."]</p>
     </div>
 </header>
 
 <partial name="_VtAlerts" />
 
 <section class="vt-card">
-    <h2 class="vt-card__title">Add working hours</h2>
+    <h2 class="vt-card__title">@L["Add working hours"]</h2>
     <form method="post" asp-controller="Availability" asp-action="Add" class="vt-form-grid">
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="day">Day</label>
+            <label class="vt-label vt-label--sm" for="day">@L["Day"]</label>
             <select class="vt-input vt-input--sm" id="day" name="day">
                 @foreach (var day in week)
                 {
-                    <option value="@day">@day</option>
+                    <option value="@day">@dayName(day)</option>
                 }
             </select>
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="start">From</label>
+            <label class="vt-label vt-label--sm" for="start">@L["From"]</label>
             <input class="vt-input vt-input--sm" id="start" type="time" name="start" required />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="end">To</label>
+            <label class="vt-label vt-label--sm" for="end">@L["To"]</label>
             <input class="vt-input vt-input--sm" id="end" type="time" name="end" required />
         </div>
         <div class="vt-field">
             <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm vt-btn--block">
-                <partial name="_VtIcon" model='"plus:18"' /> Add
+                <partial name="_VtIcon" model='"plus:18"' /> @L["Add"]
             </button>
         </div>
     </form>
 </section>
 
 <section class="vt-card">
-    <h2 class="vt-card__title">Weekly schedule</h2>
+    <h2 class="vt-card__title">@L["Weekly schedule"]</h2>
     @foreach (var day in week)
     {
         <div class="vt-day">
-            <span class="vt-day__name">@day</span>
+            <span class="vt-day__name">@dayName(day)</span>
             <div class="vt-day__slots">
                 @if (byDay.TryGetValue(day, out var slots))
                 {
@@ -65,9 +66,9 @@
                         <span class="vt-chip-slot">
                             @s.StartTime.ToString("HH:mm") – @s.EndTime.ToString("HH:mm")
                             <form method="post" asp-controller="Availability" asp-action="Remove" class="vt-inline-form"
-                                  data-vt-confirm="Remove @day @s.StartTime.ToString("HH:mm")–@s.EndTime.ToString("HH:mm")?">
+                                  data-vt-confirm="@L["Remove {0} {1}–{2}?", dayName(day), s.StartTime.ToString("HH:mm"), s.EndTime.ToString("HH:mm")]">
                                 <input type="hidden" name="slotId" value="@s.Id" />
-                                <button type="submit" aria-label="Remove @day @s.StartTime.ToString("HH:mm") to @s.EndTime.ToString("HH:mm")">
+                                <button type="submit" aria-label="@L["Remove {0} {1} to {2}", dayName(day), s.StartTime.ToString("HH:mm"), s.EndTime.ToString("HH:mm")]">
                                     <partial name="_VtIcon" model='"close:14"' />
                                 </button>
                             </form>
@@ -76,7 +77,7 @@
                 }
                 else
                 {
-                    <span class="vt-muted">Day off</span>
+                    <span class="vt-muted">@L["Day off"]</span>
                 }
             </div>
         </div>
@@ -87,19 +88,19 @@
    No times are offered on these dates. A day with booked appointments can't be added until they're handled. *@
 @{ var timeOff = (IReadOnlyList<MediCare.Services.DTOs.TimeOffDto>)ViewBag.TimeOff; }
 <section class="vt-card">
-    <h2 class="vt-card__title">Days off</h2>
-    <p class="vt-muted">Vacations, conferences or any day you won't see patients. Patients can't book on these dates.</p>
+    <h2 class="vt-card__title">@L["Days off"]</h2>
+    <p class="vt-muted">@L["Vacations, conferences or any day you won't see patients. Patients can't book on these dates."]</p>
     <form method="post" asp-controller="Availability" asp-action="AddTimeOff" class="vt-form-grid vt-mt-md">
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="off-date">Date</label>
+            <label class="vt-label vt-label--sm" for="off-date">@L["Date"]</label>
             <input class="vt-input vt-input--sm" id="off-date" name="date" type="date" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="off-reason">Reason <span class="vt-muted">(optional)</span></label>
-            <input class="vt-input vt-input--sm" id="off-reason" name="reason" maxlength="200" placeholder="e.g. Conference" />
+            <label class="vt-label vt-label--sm" for="off-reason">@L["Reason"] <span class="vt-muted">@L["(optional)"]</span></label>
+            <input class="vt-input vt-input--sm" id="off-reason" name="reason" maxlength="200" placeholder="@L["e.g. Conference"]" />
         </div>
         <div class="vt-field">
-            <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm vt-btn--block"><partial name="_VtIcon" model='"plus:18"' /> Add day off</button>
+            <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm vt-btn--block"><partial name="_VtIcon" model='"plus:18"' /> @L["Add day off"]</button>
         </div>
     </form>
     @if (timeOff.Any())
@@ -111,7 +112,7 @@
                     <span><strong>@off.Date.ToString("ddd d MMM yyyy")</strong>@(string.IsNullOrWhiteSpace(off.Reason) ? "" : $" · {off.Reason}")</span>
                     <form method="post" asp-controller="Availability" asp-action="RemoveTimeOff" class="vt-inline-form">
                         <input type="hidden" name="timeOffId" value="@off.Id" />
-                        <button type="submit" aria-label="Remove day off @off.Date.ToString("d MMM")"><partial name="_VtIcon" model='"close:16"' /></button>
+                        <button type="submit" aria-label="@L["Remove day off {0}", off.Date.ToString("d MMM")]"><partial name="_VtIcon" model='"close:16"' /></button>
                     </form>
                 </div>
             }

@@ -13,19 +13,19 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">My Appointments</h1>
-        <p class="vt-page-sub">Your bookings and their status.</p>
+        <h1 class="vt-page-title">@L["My Appointments"]</h1>
+        <p class="vt-page-sub">@L["Your bookings and their status."]</p>
     </div>
     <div class="vt-page-actions">
         <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="MyPrescriptions" asp-action="Index">
-            <partial name="_VtIcon" model='"pill:18"' /> My prescriptions
+            <partial name="_VtIcon" model='"pill:18"' /> @L["My prescriptions"]
         </a>
         <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Doctors" asp-action="Index">
-            <partial name="_VtIcon" model='"plus:18"' /> Book new
+            <partial name="_VtIcon" model='"plus:18"' /> @L["Book new"]
         </a>
     </div>
 </header>
@@ -36,16 +36,16 @@
 {
     <section class="vt-empty">
         <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"calendar:30"' /></span>
-        <h2 class="vt-empty__title">No appointments yet</h2>
-        <p class="vt-empty__text">Find a specialist and book your first appointment.</p>
-        <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Doctors" asp-action="Index">Find a doctor</a>
+        <h2 class="vt-empty__title">@L["No appointments yet"]</h2>
+        <p class="vt-empty__text">@L["Find a specialist and book your first appointment."]</p>
+        <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Doctors" asp-action="Index">@L["Find a doctor"]</a>
     </section>
 }
 else
 {
     @if (upcoming.Any())
     {
-        <h2 class="vt-section-label">Upcoming</h2>
+        <h2 class="vt-section-label">@L["Upcoming"]</h2>
         <div class="vt-list">
             @foreach (var a in upcoming)
             {
@@ -55,7 +55,7 @@ else
     }
     @if (others.Any())
     {
-        <h2 class="vt-section-label">Past &amp; other</h2>
+        <h2 class="vt-section-label">@L["Past & other"]</h2>
         <div class="vt-list">
             @foreach (var a in others)
             {

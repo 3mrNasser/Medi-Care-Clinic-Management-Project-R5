@@ -3,8 +3,12 @@
    Every feature is opt-in through data-* attributes, so the file is safe to
    load on any page.
    ========================================================================= */
+/* Text in the page language: the layout puts the Arabic strings in window.vtText (English is the key). */
+window.vtT = (s) => (window.vtText && window.vtText[s]) || s;
+
 (function () {
   'use strict';
+  const t = window.vtT;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -98,7 +102,7 @@
         if (e.submitter && e.submitter.hasAttribute('formnovalidate')) return;
         if (hidden && hidden.value.length !== inputs.length) {
           e.preventDefault();
-          if (error) error.textContent = 'Enter the ' + inputs.length + '-digit code.';
+          if (error) error.textContent = t('Enter the 4-digit code.');
           inputs.forEach((i) => i.classList.toggle('is-invalid', !i.value));
           (inputs.find((i) => !i.value) || inputs[0]).focus();
         }
@@ -167,7 +171,7 @@
     const colors = { Pending: '#F59E0B', Confirmed: '#16A34A', Completed: '#2563EB', NoShow: '#64748B' };
     const render = () => {
       if (calendar) { calendar.updateSize(); return; }
-      if (!window.FullCalendar) { el.textContent = 'The calendar could not be loaded.'; return; }
+      if (!window.FullCalendar) { el.textContent = t('The calendar could not be loaded.'); return; }
       calendar = new window.FullCalendar.Calendar(el, {
         initialView: 'timeGridWeek',
         firstDay: 6,
@@ -175,11 +179,14 @@
         slotMaxTime: '23:00:00',
         allDaySlot: false,
         height: 'auto',
+        direction: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
+        locale: document.documentElement.lang || 'en',
+        buttonText: { today: t('Today'), week: t('Week'), day: t('Day'), month: t('Month') },
         headerToolbar: { left: 'prev,next today', center: 'title', right: 'timeGridWeek,timeGridDay,dayGridMonth' },
         events: el.getAttribute('data-events-url'),
         eventDataTransform: (ev) => {
           const c = colors[ev.status] || '#14248A';
-          return Object.assign({}, ev, { backgroundColor: c, borderColor: c, title: ev.title + ' · ' + ev.status });
+          return Object.assign({}, ev, { backgroundColor: c, borderColor: c, title: ev.title + ' · ' + t(ev.status === 'NoShow' ? 'No-show' : ev.status) });
         },
       });
       calendar.render();
@@ -250,8 +257,8 @@
     $$('[data-vt-theme-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(dark));
       const label = $('[data-vt-theme-label]', btn);
-      if (label) label.textContent = dark ? 'Light mode' : 'Dark mode';
-      if (!label) btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      if (label) label.textContent = dark ? t('Light mode') : t('Dark mode');
+      if (!label) btn.setAttribute('aria-label', dark ? t('Switch to light mode') : t('Switch to dark mode'));
     });
   };
   $$('[data-vt-theme-toggle]').forEach((btn) => btn.addEventListener('click', () => {
@@ -270,7 +277,7 @@
     const setUnread = (count) => {
       $$('[data-vt-unread]').forEach((b) => {
         b.textContent = count > 99 ? '99+' : String(count);
-        b.setAttribute('aria-label', `${count} unread`);
+        b.setAttribute('aria-label', t('{0} unread').replace('{0}', count));
         b.hidden = count === 0;
       });
       $$('[data-vt-unread-dot]').forEach((d) => { d.hidden = count === 0; });
@@ -287,7 +294,7 @@
       toast.className = 'vt-toast';
       const title = document.createElement('strong');
       title.className = 'vt-toast__title';
-      title.textContent = n.title;            // textContent: never inject server text as HTML
+      title.textContent = t(n.title);           // textContent: never inject server text as HTML
       const msg = document.createElement('p');
       msg.className = 'vt-toast__msg';
       msg.textContent = n.message;
@@ -298,11 +305,11 @@
       const view = document.createElement('a');
       view.className = 'vt-toast__link';
       view.href = live.dataset.listUrl || '/Notifications';
-      view.textContent = 'View';
+      view.textContent = t('View');
       const close = document.createElement('button');
       close.type = 'button';
       close.className = 'vt-toast__close';
-      close.setAttribute('aria-label', 'Dismiss');
+      close.setAttribute('aria-label', t('Dismiss'));
       close.textContent = '×';
       close.addEventListener('click', () => toast.remove());
       actions.append(view, close);

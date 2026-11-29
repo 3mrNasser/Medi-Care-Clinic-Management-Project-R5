@@ -11,7 +11,10 @@
             <img class="vt-brand__logo" src="~/images/vitala/logo.png" width="29" height="31" alt="" />
             <span class="vt-brand__text"><span class="vt-brand__name">Vitala</span></span>
         </a>
-        <a class="vt-btn vt-btn--outline-light vt-btn--sm" asp-controller="Home" asp-action="Index">Back to home</a>
+        <div class="vt-page__bar-actions">
+            <partial name="_LangToggle" model='"vt-lang--light"' />
+            <a class="vt-btn vt-btn--outline-light vt-btn--sm" asp-controller="Home" asp-action="Index">@L["Back to home"]</a>
+        </div>
     </header>
     <main class="vt-prose">
         @RenderBody()

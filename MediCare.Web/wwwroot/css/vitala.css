@@ -92,13 +92,13 @@
   overflow-x: hidden;
 }
 /* Figma frame: content runs from x=28 to x=1309 at 1440 wide */
-.vt-landing__inner { max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 9.1vw, 131px) 52px clamp(20px, 1.95vw, 28px); }
+.vt-landing__inner { max-width: 1440px; margin: 0 auto; padding-block: 0 52px; padding-inline: clamp(20px, 1.95vw, 28px) clamp(20px, 9.1vw, 131px); }
 
 .vt-nav {
   display: flex; align-items: center; justify-content: space-between; gap: 17px;
   padding: 32px 0 17px;
 }
-.vt-brand { display: flex; align-items: center; gap: 24px; margin-left: 6px; line-height: 1.1; color: #fff; }
+.vt-brand { display: flex; align-items: center; gap: 24px; margin-inline-start: 6px; line-height: 1.1; color: #fff; }
 .vt-brand__logo { display: block; flex: 0 0 auto; }
 .vt-brand__text { display: flex; flex-direction: column; }
 .vt-brand__name { font: 700 24px/1 var(--vt-font-display); letter-spacing: -.4px; }
@@ -268,13 +268,13 @@
 }
 .vt-input::placeholder { color: #94A3B8; }
 .vt-input:focus { outline: none; background: #fff; border-color: var(--vt-primary); box-shadow: 0 0 0 3px rgba(20, 36, 138, .1); }
-.vt-input--with-icon { padding-right: 52px; }
+.vt-input--with-icon { padding-inline-end: 52px; }
 .vt-input.input-validation-error, .vt-input.is-invalid { border-color: #DC2626; }
 .vt-field-error { display: block; margin-top: 6px; font-size: 10px; color: #DC2626; }
 .vt-field-error:empty { display: none; }
 
 .vt-eye {
-  position: absolute; top: 50%; right: 13px; transform: translateY(-50%);
+  position: absolute; top: 50%; inset-inline-end: 13px; transform: translateY(-50%);
   width: 32px; height: 32px; display: grid; place-items: center;
   background: none; border: 0; border-radius: 7px; color: var(--vt-text); cursor: pointer;
 }
@@ -303,7 +303,7 @@
 .vt-otp__input.is-invalid { border-color: #DC2626; }
 .vt-otp-timer { margin: 22px 0 22px; font-size: 15px; color: var(--vt-primary-alt); }
 .vt-otp-timer button {
-  margin-left: 6px; padding: 0; background: none; border: 0;
+  margin-inline-start: 6px; padding: 0; background: none; border: 0;
   font: 700 12px var(--vt-font); color: var(--vt-primary); cursor: pointer; text-decoration: underline;
 }
 .vt-otp-timer button[hidden] { display: none; }
@@ -319,7 +319,7 @@
   padding: 36px 24px;
   background: var(--vt-gradient-panel); color: #fff;
 }
-.vt-sidebar__brand { display: flex; align-items: center; gap: 14px; padding-left: 11px; margin-bottom: 37px; font: 700 20px/1 var(--vt-font-display); color: #fff; }
+.vt-sidebar__brand { display: flex; align-items: center; gap: 14px; padding-inline-start: 11px; margin-bottom: 37px; font: 700 20px/1 var(--vt-font-display); color: #fff; }
 .vt-sidebar__nav { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .vt-sidebar__link {
   display: flex; align-items: center; gap: 11px;
@@ -336,11 +336,11 @@
 .vt-sidebar__user-text { display: grid; min-width: 0; }
 .vt-sidebar__user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
 .vt-sidebar__user-role { font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--vt-sky-soft); }
-.vt-sidebar__logout .vt-sidebar__link { width: 100%; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.vt-sidebar__logout .vt-sidebar__link { width: 100%; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; text-align: start; }
 .vt-sidebar__logout .vt-sidebar__link:hover { background: rgba(255, 255, 255, .1); }
 .vt-sidebar__link svg { flex: 0 0 auto; }
 /* Unread notifications badge (sidebar) */
-.vt-sidebar__badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center;
+.vt-sidebar__badge { margin-inline-start: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center;
   border-radius: 999px; background: var(--vt-orange); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; }
 .vt-sidebar__badge[hidden], .vt-icon-btn__dot[hidden] { display: none; }
 
@@ -378,7 +378,7 @@
 /* Notifications page */
 .vt-notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 860px; }
 .vt-notif__form { margin: 0; }
-.vt-notif__btn { width: 100%; display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; text-align: left;
+.vt-notif__btn { width: 100%; display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; text-align: start;
   font: inherit; color: inherit; cursor: pointer; background: var(--vt-surface); border: 1.5px solid var(--vt-border);
   border-radius: 16px; transition: border-color .15s, box-shadow .15s; }
 .vt-notif__btn:hover { border-color: var(--vt-border-strong); box-shadow: var(--vt-shadow-sm); }
@@ -397,7 +397,7 @@
 .vt-notif__go { flex: none; align-self: center; color: var(--vt-text-muted); }
 
 /* Live toast (new notification) */
-.vt-toasts { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); }
+.vt-toasts { position: fixed; inset-inline-end: 24px; bottom: 24px; z-index: 50; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); }
 .vt-toast { padding: 14px 16px; background: var(--vt-primary); color: #fff; border-radius: 14px; box-shadow: 0 12px 30px rgba(20, 36, 138, .35);
   animation: vt-toast-in .25s ease-out; transition: opacity .4s, transform .4s; }
 .vt-toast.is-leaving { opacity: 0; transform: translateY(8px); }
@@ -412,7 +412,7 @@
 .vt-sidebar__icon img { display: block; }
 .vt-sidebar__close, .vt-menu-btn { display: none; }
 
-.vt-main { min-width: 0; padding: 32px 29px 43px 40px; background: var(--vt-bg); }
+.vt-main { min-width: 0; padding-block: 32px 43px; padding-inline: 40px 29px; background: var(--vt-bg); }
 
 .vt-topbar { display: flex; align-items: center; justify-content: space-between; gap: 17px; margin-bottom: 35px; }
 .vt-user { display: flex; align-items: center; gap: 14px; }
@@ -427,12 +427,12 @@
 .vt-topbar__actions { display: flex; align-items: center; gap: 13px; }
 .vt-search { position: relative; width: min(441px, 40vw); }
 .vt-search input {
-  width: 100%; height: 45px; padding: 0 17px 0 32px;
+  width: 100%; height: 45px; padding-block: 0; padding-inline: 32px 17px;
   font: 400 13px var(--vt-font); background: #fff;
   border: 1.5px solid var(--vt-border); border-radius: 10px;
 }
 .vt-search input:focus { outline: none; border-color: var(--vt-primary); box-shadow: 0 0 0 3px rgba(20, 36, 138, .08); }
-.vt-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
+.vt-search svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
 .vt-icon-btn {
   position: relative; width: 45px; height: 45px;
   display: grid; place-items: center;
@@ -441,14 +441,14 @@
 }
 .vt-icon-btn:hover { color: var(--vt-primary); border-color: var(--vt-primary); }
 .vt-icon-btn__dot {
-  position: absolute; top: 9px; right: 10px; width: 10px; height: 10px;
+  position: absolute; top: 9px; inset-inline-end: 10px; width: 10px; height: 10px;
   border-radius: 50%; background: var(--vt-primary-alt); border: 2px solid #fff;
 }
 
 .vt-banner {
   position: relative;
   display: flex; justify-content: space-between; align-items: center; gap: 23px;
-  padding: 35px 46px 45px 40px; margin-bottom: 40px;
+  padding-block: 35px 45px; padding-inline: 40px 46px; margin-bottom: 40px;
   background: var(--vt-gradient); color: #fff; border-radius: 24px; overflow: visible;
 }
 .vt-banner__title { margin: 0 0 14px; font: 700 clamp(24px, 2.1vw, 30px)/1.15 var(--vt-font-display); }
@@ -485,7 +485,7 @@
 
 .vt-appointment {
   display: flex; justify-content: space-between; align-items: center; gap: 17px;
-  max-width: 641px; padding: 32px 20px 32px 29px;
+  max-width: 641px; padding-block: 32px; padding-inline: 29px 20px;
   background: #fff; border: 1.5px solid var(--vt-border); border-radius: 19px;
 }
 .vt-appointment .vt-eyebrow { font-size: 11px; color: var(--vt-blue); }
@@ -545,7 +545,7 @@
 .vt-form-grid .vt-field { margin: 0; }
 .vt-label--sm { margin-bottom: 8px; font-size: 13px; }
 .vt-input--sm { height: 46px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
-select.vt-input { appearance: none; padding-right: 36px; cursor: pointer;
+select.vt-input { appearance: none; padding-inline-end: 36px; cursor: pointer;
   background: var(--vt-bg) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%228%22 viewBox=%220 0 12 8%22%3E%3Cpath d=%22M1 1l5 5 5-5%22 fill=%22none%22 stroke=%22%2364748B%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") no-repeat right 14px center; }
 textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: vertical; font-family: var(--vt-font); }
 .vt-btn--danger { background: #fff; color: #B91C1C; border-color: #FECACA; }
@@ -638,7 +638,7 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 /* Tables */
 .vt-table-wrap { overflow-x: auto; }
 .vt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.vt-table th { padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--vt-text-muted); border-bottom: 1.5px solid var(--vt-border); }
+.vt-table th { padding: 10px 12px; text-align: start; font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--vt-text-muted); border-bottom: 1.5px solid var(--vt-border); }
 .vt-table td { padding: 12px; border-bottom: 1px solid var(--vt-border); color: var(--vt-text); }
 .vt-table tr:last-child td { border-bottom: 0; }
 
@@ -738,9 +738,9 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
     transform: translateX(-100%); transition: transform .25s ease;
   }
   .vt-sidebar.is-open { transform: none; box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .45); }
-  .vt-sidebar__brand { padding-left: 16px; }
+  .vt-sidebar__brand { padding-inline-start: 16px; }
   .vt-sidebar__close {
-    display: grid; place-items: center; position: absolute; top: 32px; right: 18px;
+    display: grid; place-items: center; position: absolute; top: 32px; inset-inline-end: 18px;
     width: 36px; height: 36px; background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 9px; cursor: pointer;
   }
   .vt-menu-btn {
@@ -780,7 +780,7 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 /* =========================================================================
    Dark mode  (<html data-theme="dark">, toggled by [data-vt-theme-toggle], saved in localStorage)
    ========================================================================= */
-.vt-theme-toggle { width: 100%; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; text-align: left; margin-top: auto; }
+.vt-theme-toggle { width: 100%; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; text-align: start; margin-top: auto; }
 .vt-theme-toggle + .vt-sidebar__user, .vt-theme-toggle + .vt-sidebar__logout { margin-top: 4px; }
 .vt-theme-toggle__sun { display: none; }
 [data-theme="dark"] .vt-theme-toggle__sun { display: block; }
@@ -836,7 +836,7 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 
 /* Visit type (AppointmentFactory) */
 .vt-chip-type { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--vt-primary-soft, #EEF2FF); color: var(--vt-primary); font-size: 12px; font-weight: 600; }
-.vt-type-help { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.vt-type-help { margin: 6px 0 0; padding-inline-start: 18px; font-size: 13px; line-height: 1.6; }
 
 [data-theme="dark"] .vt-chip-type { background: rgba(142, 162, 255, .15); color: #C7D2FE; }
 
@@ -882,12 +882,12 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 /* Simple content pages (Privacy, Error) */
 .vt-page { min-height: 100vh; background: var(--vt-bg); }
 .vt-page__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px clamp(20px, 5vw, 64px); background: var(--vt-gradient); }
-.vt-page__bar .vt-brand { margin-left: 0; gap: 12px; }
+.vt-page__bar .vt-brand { margin-inline-start: 0; gap: 12px; }
 .vt-page__bar .vt-brand__name { font-size: 22px; }
 .vt-prose { max-width: 760px; margin: 40px auto; padding: clamp(24px, 4vw, 44px); background: var(--vt-surface); border: 1.5px solid var(--vt-border); border-radius: var(--vt-radius-xl); line-height: 1.65; font-size: 15px; color: var(--vt-slate); }
 .vt-prose h1 { margin: 0 0 6px; font: 700 30px/1.2 var(--vt-font-display); color: var(--vt-text); }
 .vt-prose h2 { margin: 28px 0 8px; font: 700 18px/1.3 var(--vt-font-display); color: var(--vt-text); }
-.vt-prose ul { padding-left: 20px; margin: 0 0 12px; }
+.vt-prose ul { padding-inline-start: 20px; margin: 0 0 12px; }
 .vt-prose li + li { margin-top: 6px; }
 .vt-prose strong { color: var(--vt-text); }
 .vt-prose a { color: var(--vt-blue); text-decoration: underline; }
@@ -970,3 +970,49 @@ textarea.vt-input { height: auto; min-height: 84px; padding: 12px 14px; resize: 
 .vt-admin-doc__bio { margin-top: 6px; max-width: 320px; font-size: 13px; color: var(--vt-slate); }
 .vt-admin-doc__bio summary { cursor: pointer; color: var(--vt-blue); }
 .vt-doctor-highlight__photo.vt-avatar-img { object-fit: cover; }
+
+/* =========================================================================
+   Language toggle (English / العربية) and right-to-left (Arabic) layout.
+   Most spacing above uses logical properties (margin-inline-start, inset-inline-end…),
+   so it mirrors by itself; the rules below cover what can't.
+   ========================================================================= */
+.vt-lang { margin: 0; display: inline-flex; }
+.vt-lang__btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px;
+  font: 600 13px/1 var(--vt-font); color: var(--vt-primary); background: var(--vt-surface);
+  border: 1.5px solid var(--vt-border); border-radius: 999px; cursor: pointer; white-space: nowrap;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.vt-lang__btn:hover { border-color: var(--vt-primary); }
+.vt-lang__btn:focus-visible { outline: 2px solid var(--vt-blue); outline-offset: 2px; }
+.vt-lang__text:lang(ar) { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-size: 14px; }
+.vt-lang__text:lang(en) { font-family: 'Inter', system-ui, sans-serif; }
+.vt-lang--light .vt-lang__btn { color: #fff; background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .45); }
+.vt-lang--light .vt-lang__btn:hover { background: rgba(255, 255, 255, .2); border-color: #fff; }
+[data-theme="dark"] .vt-lang:not(.vt-lang--light) .vt-lang__btn { color: var(--vt-text); }
+
+/* Where the toggle sits: top of the dashboard content, top corner of auth / role / access-denied pages, page bar. */
+.vt-main__bar { display: flex; justify-content: flex-end; margin: -12px 0 12px; }
+.vt-lang-corner { position: absolute; top: 20px; inset-inline-end: 24px; z-index: 5; }
+.vt-auth__main, .vt-role-page, .vt-denied { position: relative; }
+.vt-page__bar-actions { display: flex; align-items: center; gap: 10px; }
+.vt-nav__actions .vt-lang { align-self: center; }
+
+/* Arabic: Cairo font, mirrored arrows and a few physical positions. */
+[dir="rtl"] {
+  --vt-font: 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --vt-font-display: 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --vt-font-alt: 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
+}
+[dir="rtl"] .vt-body { letter-spacing: 0; }
+[dir="rtl"] .vt-table th { letter-spacing: 0; text-transform: none; }
+[dir="rtl"] .vt-ico--arrow-right, [dir="rtl"] .vt-ico--back, [dir="rtl"] .vt-ico--indent, [dir="rtl"] .vt-ico--logout { transform: scaleX(-1); }
+[dir="rtl"] select.vt-input { background-position: left 14px center; }
+/* Emails, phone numbers and times stay left-to-right inside Arabic text. */
+[dir="rtl"] input[type="email"], [dir="rtl"] input[type="tel"], [dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+[dir="rtl"] .vt-otp { direction: ltr; }
+@media (max-width: 960px) {
+  [dir="rtl"] .vt-sidebar { inset: 0 0 0 auto; transform: translateX(100%); }
+  [dir="rtl"] .vt-sidebar.is-open { transform: none; }
+}
+@media print { .vt-lang, .vt-main__bar { display: none !important; } }

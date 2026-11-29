@@ -2,9 +2,11 @@ using System.Security.Claims;
 using MediCare.Data.Entities;
 using MediCare.Services.DTOs;
 using MediCare.Services.Interfaces;
+using MediCare.Web.Localization;
 using MediCare.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
@@ -16,10 +18,12 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IEmailService _emailService;
     private readonly ISpecializationService _specializations;
+    private readonly IStringLocalizer<SharedResource> _l;
 
     public AccountController(IAuthService authService, SignInManager<ApplicationUser> signInManager, IEmailService emailService,
-        ISpecializationService specializations)
+        ISpecializationService specializations, IStringLocalizer<SharedResource> l)
     {
+        _l = l;
         _authService = authService;
         _signInManager = signInManager;
         _emailService = emailService;
@@ -47,7 +51,7 @@ public class AccountController : Controller
         var result = await _authService.LoginAsync(model.Email, model.Password);
         if (!result.Succeeded || result.User == null)
         {
-            ModelState.AddModelError(string.Empty, result.Error ?? "Invalid email or password.");
+            ModelState.AddModelError(string.Empty, _l.Translate(result.Error ?? "Invalid email or password."));
             return View(model);
         }
 
@@ -113,7 +117,7 @@ public class AccountController : Controller
                 {
                     if (file.Length > MediCare.Services.Common.DoctorProfileRules.MaxPhotoBytes)
                     {
-                        ModelState.AddModelError("Photo", "The photo must be 2 MB or smaller.");
+                        ModelState.AddModelError("Photo", _l["The photo must be 2 MB or smaller."]);
                         return View(model);
                     }
                     using var ms = new MemoryStream();
@@ -133,7 +137,7 @@ public class AccountController : Controller
 
             // Field errors (Email, Password) show under their field; the rest at the top.
             foreach (var error in result.Errors)
-                ModelState.AddModelError(error.Key, error.Message);
+                ModelState.AddModelError(error.Key, _l.Translate(error.Message));
         }
 
         return View(model);
@@ -186,7 +190,7 @@ public class AccountController : Controller
         var result = await _authService.VerifyPasswordResetCodeAsync(email, model.Code);
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(nameof(model.Code), result.Error!);
+            ModelState.AddModelError(nameof(model.Code), _l.Translate(result.Error));
             return View(model);
         }
 
@@ -228,7 +232,7 @@ public class AccountController : Controller
         if (!result.Succeeded)
         {
             foreach (var error in result.Errors)
-                ModelState.AddModelError(error.Key, error.Message);
+                ModelState.AddModelError(error.Key, _l.Translate(error.Message));
             return View(model);
         }
 
