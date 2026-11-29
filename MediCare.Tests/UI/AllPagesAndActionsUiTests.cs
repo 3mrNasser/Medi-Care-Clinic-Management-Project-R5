@@ -312,8 +312,12 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         var token = await TokenFromAsync(admin, "/Admin/Doctors");
         AssertSaved(await PostFormAsync(admin, "/Admin/Approve", token, ("doctorId", pendingDoctor.ToString())), "Approve");
         Assert.True(WithDb(db => db.DoctorProfiles.Single(d => d.Id == pendingDoctor).IsApproved));
-        AssertSaved(await PostFormAsync(admin, "/Admin/Unapprove", token, ("doctorId", pendingDoctor.ToString())), "Unapprove");
+        AssertSaved(await PostFormAsync(admin, "/Admin/SetDoctorBlocked", token, ("doctorId", pendingDoctor.ToString()), ("blocked", "true")), "Block doctor");
         Assert.False(WithDb(db => db.DoctorProfiles.Single(d => d.Id == pendingDoctor).IsApproved));
+        Assert.True(WithDb(db => db.Users.Single(u => u.Id == db.DoctorProfiles.Single(d => d.Id == pendingDoctor).UserId).LockoutEnd > DateTimeOffset.UtcNow));
+        AssertSaved(await PostFormAsync(admin, "/Admin/SetDoctorBlocked", token, ("doctorId", pendingDoctor.ToString()), ("blocked", "false")), "Unblock doctor");
+        Assert.True(WithDb(db => db.DoctorProfiles.Single(d => d.Id == pendingDoctor).IsApproved));
+        Assert.Null(WithDb(db => db.Users.Single(u => u.Id == db.DoctorProfiles.Single(d => d.Id == pendingDoctor).UserId).LockoutEnd));
 
         token = await TokenFromAsync(admin, "/Admin/Specializations");
         AssertSaved(await PostFormAsync(admin, "/Admin/AddSpecialization", token,

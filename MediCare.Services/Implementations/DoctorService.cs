@@ -119,9 +119,9 @@ public class DoctorService : IDoctorService
     {
         var doctors = await _unitOfWork.Doctors.FindAsync(d => true, d => d.User);
         return await WithRatingsAsync(doctors
-            .OrderBy(d => d.IsApproved)          // pending first
-            .ThenBy(d => d.User.FullName)
             .Select(ToDto)
+            .OrderBy(d => d.IsBlocked ? 2 : d.IsApproved ? 1 : 0)   // pending first, blocked last
+            .ThenBy(d => d.FullName)
             .ToList());
     }
 
@@ -150,6 +150,7 @@ public class DoctorService : IDoctorService
         ClinicAddress = d.ClinicAddress,
         ConsultationFee = d.ConsultationFee,
         IsApproved = d.IsApproved,
+        IsBlocked = d.User.LockoutEnd is { } end && end > DateTimeOffset.UtcNow,
         Bio = d.Bio,
         YearsOfExperience = d.YearsOfExperience,
         ClinicPhone = d.ClinicPhone,

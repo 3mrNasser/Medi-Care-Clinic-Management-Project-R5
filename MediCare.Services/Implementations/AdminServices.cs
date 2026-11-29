@@ -60,6 +60,26 @@ public class AdminService : IAdminService
         return ServiceResult.Ok();
     }
 
+    public async Task<ServiceResult> SetDoctorBlockedAsync(int doctorId, bool blocked)
+    {
+        var doctor = await _unitOfWork.Doctors.GetByIdAsync(doctorId);
+        if (doctor is null) return ServiceResult.Fail("Doctor not found.");
+        var user = await _userManager.FindByIdAsync(doctor.UserId);
+        if (user is null) return ServiceResult.Fail("Doctor not found.");
+
+        // Same as a blocked patient: Identity lockout (the data stays), plus hidden from search and booking.
+        await _userManager.SetLockoutEnabledAsync(user, true);
+        var result = await _userManager.SetLockoutEndDateAsync(user, blocked ? DateTimeOffset.MaxValue : null);
+        if (!result.Succeeded) return ServiceResult.Fail("Could not update the account.");
+        if (blocked) await _userManager.UpdateSecurityStampAsync(user); // signs them out everywhere
+
+        doctor.IsApproved = !blocked
+            && !string.IsNullOrWhiteSpace(doctor.Specialty) && !string.IsNullOrWhiteSpace(doctor.ClinicAddress);
+        _unitOfWork.Doctors.Update(doctor);
+        await _unitOfWork.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
+
     public async Task<IReadOnlyList<AdminAppointmentDto>> GetAppointmentsAsync(AppointmentStatus? status, DateOnly? from, DateOnly? to, string? search)
     {
         var items = await _unitOfWork.Appointments.FindAsync(

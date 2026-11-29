@@ -8,6 +8,8 @@ public class DoctorDto
     public string ClinicAddress { get; set; } = string.Empty;
     public decimal ConsultationFee { get; set; }
     public bool IsApproved { get; set; }
+    /// <summary>Blocked by the admin: can't sign in and is hidden from patients.</summary>
+    public bool IsBlocked { get; set; }
     public string Email { get; set; } = string.Empty;
 
     public string? Bio { get; set; }
