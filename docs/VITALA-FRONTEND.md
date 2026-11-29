@@ -60,7 +60,7 @@ and open an empty-state page (`Patient/Cart`, `Patient/Notifications`).
 | Page | Request | Fields |
 |---|---|---|
 | SelectRole | `GET Account/Signup` | `role` (Patient / Doctor), query string |
-| Signup | `POST Account/Signup` | `Role` (hidden), `FullName`, `Email`, `Password`, `ConfirmPassword` |
+| Signup | `POST Account/Signup` | `Role` (hidden), `FullName`, `Email`, `PhoneNumber` (required for patients), `Password`, `ConfirmPassword` |
 | Login | `POST Account/Login` | `Email`, `Password` |
 | ForgotPassword | `POST Account/ForgotPassword` | `Email` |
 | VerifyOtp | `POST Account/VerifyOtp` (resend: `POST Account/ResendOtp`) | `Code` (4 digits) |
@@ -146,7 +146,7 @@ Without keys, the button shows "Google sign-in isn't set up yet".
 
 ### Doctor profile and approval
 - A doctor who signs up gets an empty profile. `DoctorProfile` (sidebar "My Profile") lets them set specialty, clinic address and fee.
-- `Admin/Doctors` lists all doctors (pending first). **Approve** works only when the profile is complete; **Remove approval** hides the doctor.
+- `Admin/Doctors` lists all doctors (pending first, blocked last) with a search box (name, email, specialty, clinic). **Approve** works only when the profile is complete. **Block** locks the doctor's account, hides them from patients and cancels their upcoming appointments (patients are notified); **Unblock** makes them approved again.
 - Only approved doctors appear in search and can be booked.
 
 ## Notifications (live)
@@ -158,7 +158,7 @@ Without keys, the button shows "Google sign-in isn't set up yet".
 | Page | Role | Notes |
 |---|---|---|
 | `Admin/Dashboard` | Admin | Chart.js 4.6.2 (SRI). Data is a JSON island (`#vt-analytics-data`) read by `wwwroot/js/vitala-charts.js`; colors follow light/dark mode. PDF / Excel buttons export the same range. |
-| `Admin/Patients`, `Admin/Appointments`, `Admin/Specializations` | Admin | Tables with filters (`.vt-toolbar`); destructive actions ask for confirmation. |
+| `Admin/Patients`, `Admin/Appointments`, `Admin/Specializations` | Admin | Tables with filters (`.vt-toolbar`); destructive actions ask for confirmation. A specialization no doctor uses can be deleted; used ones can only be hidden. |
 | `PatientProfile` | Patient | Personal + medical info, emergency contact, email/SMS preferences. |
 | `Documents` | Patient | Upload (multipart), View (opens in a new tab), Download, Delete. Shared partials `_DocumentList`, `_DocumentUpload`. |
 | `DoctorPatients/Details?patientId=` | Doctor | Reached from the patient name on the doctor's appointment row. Allergies shown first as a red note. |
