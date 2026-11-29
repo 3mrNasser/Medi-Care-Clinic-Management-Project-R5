@@ -1,0 +1,22 @@
+@*
+    Simple content page (Privacy, Error): the landing gradient bar with the logo, then the page body in a card.
+    This is the default layout (_ViewStart), so any view without its own Layout still looks like Vitala.
+*@
+@{
+    Layout = "_VitalaLayout";
+}
+<div class="vt-page">
+    <header class="vt-page__bar">
+        <a class="vt-brand" asp-controller="Home" asp-action="Index">
+            <img class="vt-brand__logo" src="~/images/vitala/logo.png" width="29" height="31" alt="" />
+            <span class="vt-brand__text"><span class="vt-brand__name">Vitala</span></span>
+        </a>
+        <a class="vt-btn vt-btn--outline-light vt-btn--sm" asp-controller="Home" asp-action="Index">Back to home</a>
+    </header>
+    <main class="vt-prose">
+        @RenderBody()
+    </main>
+</div>
+
+@section Styles { @await RenderSectionAsync("Styles", required: false) }
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

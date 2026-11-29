@@ -12,11 +12,21 @@
     var records       = (Key: "MedicalRecords", Text: "Medical Records", Controller: "MyMedicalRecords", Action: "Index", Image: (string?)null,                             Icon: "history");
     var documents     = (Key: "Documents",      Text: "Documents",       Controller: "Documents",      Action: "Index", Image: (string?)null, Icon: "list");
     var profile       = (Key: "PatientProfile", Text: "My Profile",      Controller: "PatientProfile", Action: "Index", Image: (string?)null, Icon: "user");
-    var cart          = (Key: "Cart",        Text: "Cart",          Controller: "Patient",        Action: "Cart",          Image: (string?)"~/images/vitala/icon-cart.png",          Icon: "cart");
     var notifications = (Key: "Notifications", Text: "Notifications", Controller: "Notifications",  Action: "Index",         Image: (string?)"~/images/vitala/icon-notifications.png", Icon: "bell");
 
-    // Patient menu (the AI Assistant was removed from scope).
-    var items = new[] { home, appointments, records, documents, profile, cart, notifications };
+    // Patient menu (the AI Assistant was removed from scope; Cart is hidden until it does something).
+    var items = new[] { home, appointments, records, documents, profile, notifications };
+
+    // Visitors (not signed in) only reach public pages such as Find Specialist: show those plus Log in / Sign up.
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    if (!signedIn)
+    {
+        items = new[]
+        {
+            (Key: "Landing", Text: "Home",            Controller: "Home",    Action: "Index", Image: (string?)null, Icon: "home"),
+            (Key: "Doctors", Text: "Find Specialist", Controller: "Doctors", Action: "Index", Image: (string?)null, Icon: "search"),
+        };
+    }
 
     // Doctor pages (ViewData["SidebarRole"] = "Doctor"): doctor menu.
     // The signed-in doctor is read from the login cookie by the backend, so no doctorId in the URL.
@@ -47,7 +57,7 @@
 <aside class="vt-sidebar" id="vt-sidebar" aria-label="Main navigation">
     <a class="vt-sidebar__brand" asp-controller="Home" asp-action="Index">
         <img class="vt-brand__logo" src="~/images/vitala/logo.png" width="29" height="31" alt="" />
-        vitala
+        Vitala
     </a>
     <button type="button" class="vt-sidebar__close" data-vt-sidebar-close aria-label="Close menu">
         <partial name="_VtIcon" model='"close"' />
@@ -89,23 +99,33 @@
         <span data-vt-theme-label>Dark mode</span>
     </button>
 
-    @if (User.Identity?.IsAuthenticated == true)
+    @if (signedIn)
     {
         var userRole = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Doctor") ? "Doctor" : User.IsInRole("Patient") ? "Patient" : null;
         <div class="vt-sidebar__user">
             <span class="vt-sidebar__user-icon"><partial name="_VtIcon" model='"user:18"' /></span>
             <span class="vt-sidebar__user-text">
-                <span class="vt-sidebar__user-name" title="@User.Identity.Name">@(User.FindFirst("FullName")?.Value ?? User.Identity!.Name)</span>
+                <span class="vt-sidebar__user-name" title="@User.Identity!.Name">@(User.FindFirst("FullName")?.Value ?? User.Identity!.Name)</span>
                 @if (userRole is not null) { <span class="vt-sidebar__user-role">@userRole</span> }
             </span>
         </div>
     }
 
-    @* POST + anti-forgery token (added by the form tag helper). Backend adds [HttpPost] Account/Logout. *@
-    <form class="vt-sidebar__logout" method="post" asp-controller="Account" asp-action="Logout">
-        <button type="submit" class="vt-sidebar__link">
-            <partial name="_VtIcon" model='"logout:20"' />
-            Log out
-        </button>
-    </form>
+    @if (signedIn)
+    {
+        @* POST + anti-forgery token (added by the form tag helper). Backend adds [HttpPost] Account/Logout. *@
+        <form class="vt-sidebar__logout" method="post" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="vt-sidebar__link">
+                <partial name="_VtIcon" model='"logout:20"' />
+                Log out
+            </button>
+        </form>
+    }
+    else
+    {
+        <div class="vt-sidebar__guest">
+            <a class="vt-btn vt-btn--white vt-btn--sm vt-btn--block" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Log in</a>
+            <a class="vt-btn vt-btn--outline-light vt-btn--sm vt-btn--block" asp-controller="Account" asp-action="SelectRole">Sign up</a>
+        </div>
+    }
 </aside>
