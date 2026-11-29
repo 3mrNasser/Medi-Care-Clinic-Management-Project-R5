@@ -10,20 +10,20 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Prescription</h1>
-        <p class="vt-page-sub">Appointment #@appointmentId · add each medication the patient should take.</p>
+        <h1 class="vt-page-title">@L["Prescription"]</h1>
+        <p class="vt-page-sub">@L["Appointment #{0}", appointmentId] · @L["add each medication the patient should take."]</p>
     </div>
     <div class="vt-page-actions">
         <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="MedicalRecords" asp-action="Edit"
            asp-route-appointmentId="@appointmentId">
-            <partial name="_VtIcon" model='"history:18"' /> Medical record
+            <partial name="_VtIcon" model='"history:18"' /> @L["Medical record"]
         </a>
         <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="DoctorAppointments" asp-action="Index">
-            <partial name="_VtIcon" model='"back:18"' /> Back to appointments
+            <partial name="_VtIcon" model='"back:18"' /> @L["Back to appointments"]
         </a>
     </div>
 </header>
@@ -31,45 +31,45 @@
 <partial name="_VtAlerts" />
 
 <section class="vt-card">
-    <h2 class="vt-card__title">Add medication</h2>
+    <h2 class="vt-card__title">@L["Add medication"]</h2>
     <form method="post" asp-controller="Prescriptions" asp-action="Add" class="vt-form-grid">
         <input type="hidden" name="appointmentId" value="@appointmentId" />
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="medicationName">Medication</label>
-            <input class="vt-input vt-input--sm" id="medicationName" name="medicationName" maxlength="150" required placeholder="e.g. Paracetamol" />
+            <label class="vt-label vt-label--sm" for="medicationName">@L["Medication"]</label>
+            <input class="vt-input vt-input--sm" id="medicationName" name="medicationName" maxlength="150" required placeholder="@L["e.g. Paracetamol"]" />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="dosage">Dosage</label>
-            <input class="vt-input vt-input--sm" id="dosage" name="dosage" maxlength="100" required placeholder="e.g. 500 mg" />
+            <label class="vt-label vt-label--sm" for="dosage">@L["Dosage"]</label>
+            <input class="vt-input vt-input--sm" id="dosage" name="dosage" maxlength="100" required placeholder="@L["e.g. 500 mg"]" />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="frequency">Frequency</label>
-            <input class="vt-input vt-input--sm" id="frequency" name="frequency" maxlength="100" required placeholder="e.g. twice a day" />
+            <label class="vt-label vt-label--sm" for="frequency">@L["Frequency"]</label>
+            <input class="vt-input vt-input--sm" id="frequency" name="frequency" maxlength="100" required placeholder="@L["e.g. twice a day"]" />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="durationDays">Days</label>
-            <input class="vt-input vt-input--sm" id="durationDays" type="number" name="durationDays" min="1" required placeholder="e.g. 5" />
+            <label class="vt-label vt-label--sm" for="durationDays">@L["Days"]</label>
+            <input class="vt-input vt-input--sm" id="durationDays" type="number" name="durationDays" min="1" required placeholder="@L["e.g. 5"]" />
         </div>
         <div class="vt-field">
             <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm vt-btn--block">
-                <partial name="_VtIcon" model='"plus:18"' /> Add
+                <partial name="_VtIcon" model='"plus:18"' /> @L["Add"]
             </button>
         </div>
     </form>
 </section>
 
 <section class="vt-card">
-    <h2 class="vt-card__title">Medications</h2>
+    <h2 class="vt-card__title">@L["Medications"]</h2>
     @if (!Model.Any())
     {
-        <p class="vt-muted">No medications added yet.</p>
+        <p class="vt-muted">@L["No medications added yet."]</p>
     }
     else
     {
         <div class="vt-table-wrap">
             <table class="vt-table">
                 <thead>
-                    <tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Days</th></tr>
+                    <tr><th>@L["Medication"]</th><th>@L["Dosage"]</th><th>@L["Frequency"]</th><th>@L["Days"]</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var p in Model)

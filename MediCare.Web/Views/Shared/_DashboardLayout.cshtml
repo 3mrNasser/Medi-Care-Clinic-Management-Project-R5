@@ -10,6 +10,7 @@
 <div class="vt-app">
     <partial name="_Sidebar" />
     <main class="vt-main @ViewData["MainClass"]" id="main">
+        <div class="vt-main__bar"><partial name="_LangToggle" model='""' /></div>
         @RenderBody()
     </main>
 </div>

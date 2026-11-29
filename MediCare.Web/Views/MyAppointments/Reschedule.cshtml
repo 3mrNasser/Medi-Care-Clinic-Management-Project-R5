@@ -13,16 +13,16 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Reschedule appointment</h1>
-        <p class="vt-page-sub">Choose a new day and time with the same doctor.</p>
+        <h1 class="vt-page-title">@L["Reschedule appointment"]</h1>
+        <p class="vt-page-sub">@L["Choose a new day and time with the same doctor."]</p>
     </div>
     <div class="vt-page-actions">
         <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="MyAppointments" asp-action="Index">
-            <partial name="_VtIcon" model='"back:18"' /> Back to my appointments
+            <partial name="_VtIcon" model='"back:18"' /> @L["Back to my appointments"]
         </a>
     </div>
 </header>
@@ -34,25 +34,25 @@
         <form method="get" asp-controller="MyAppointments" asp-action="Reschedule" class="vt-form-grid" data-vt-autosubmit>
             <input type="hidden" name="appointmentId" value="@appointmentId" />
             <div class="vt-field">
-                <label class="vt-label vt-label--sm" for="vt-date">New date</label>
+                <label class="vt-label vt-label--sm" for="vt-date">@L["New date"]</label>
                 <input class="vt-input vt-input--sm" id="vt-date" type="date" name="date"
                        value="@date.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" />
             </div>
-            <noscript><button type="submit" class="vt-btn vt-btn--outline vt-btn--sm">Show times</button></noscript>
+            <noscript><button type="submit" class="vt-btn vt-btn--outline vt-btn--sm">@L["Show times"]</button></noscript>
         </form>
 
         <form method="post" asp-controller="MyAppointments" asp-action="Reschedule" class="vt-mt-lg">
             <input type="hidden" name="appointmentId" value="@appointmentId" />
             <input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" />
 
-            <h2 class="vt-card__title">Available times</h2>
+            <h2 class="vt-card__title">@L["Available times"]</h2>
             @if (!Model.Any())
             {
-                <p class="vt-muted">No available times on this day. Try another date.</p>
+                <p class="vt-muted">@L["No available times on this day. Try another date."]</p>
             }
             else
             {
-                <div class="vt-slots" role="radiogroup" aria-label="Available times">
+                <div class="vt-slots" role="radiogroup" aria-label="@L["Available times"]">
                     @{ var first = true; }
                     @foreach (var t in Model)
                     {
@@ -66,20 +66,20 @@
             }
 
             <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-btn--submit vt-mt-md" disabled="@(!Model.Any())">
-                Reschedule
+                @L["Reschedule"]
             </button>
         </form>
     </section>
 
     <aside class="vt-card">
-        <h2 class="vt-card__title">Current appointment</h2>
+        <h2 class="vt-card__title">@L["Current appointment"]</h2>
         <partial name="_VtDoctorSummary" model="ViewBag.Doctor as MediCare.Services.DTOs.DoctorDto" />
         <div class="vt-list vt-mt-md">
             @if (!string.IsNullOrEmpty(current))
             {
                 <div class="vt-note"><partial name="_VtIcon" model='"calendar:18"' /><span><strong>@current</strong></span></div>
             }
-            <div class="vt-note"><partial name="_VtIcon" model='"check-circle:18"' /><span>After rescheduling, the request goes back to <strong>Pending</strong> until the doctor confirms it.</span></div>
+            <div class="vt-note"><partial name="_VtIcon" model='"check-circle:18"' /><span>@L["After rescheduling, the request goes back to"] <strong>@L["Pending"]</strong> @L["until the doctor confirms it."]</span></div>
         </div>
     </aside>
 </div>

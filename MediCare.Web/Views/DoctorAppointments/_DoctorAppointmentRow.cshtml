@@ -13,7 +13,7 @@
         <div class="vt-row__meta">
             <span><partial name="_VtIcon" model='"calendar:15"' /> @Model.Date.ToString("ddd, d MMM yyyy")</span>
             <span><partial name="_VtIcon" model='"clock:15"' /> @Model.StartTime.ToString("HH:mm")</span>
-            <span class="vt-chip-type">@Model.TypeName</span>
+            <span class="vt-chip-type">@L[Model.TypeName]</span>
             @if (!string.IsNullOrWhiteSpace(Model.Reason))
             {
                 <span>“@Model.Reason”</span>
@@ -26,35 +26,35 @@
         {
             <form method="post" asp-controller="DoctorAppointments" asp-action="Confirm" class="vt-inline-form">
                 <input type="hidden" name="appointmentId" value="@Model.Id" />
-                <button type="submit" class="vt-btn vt-btn--success vt-btn--xs">Confirm</button>
+                <button type="submit" class="vt-btn vt-btn--success vt-btn--xs">@L["Confirm"]</button>
             </form>
             <form method="post" asp-controller="DoctorAppointments" asp-action="Reject" class="vt-inline-form"
-                  data-vt-confirm="Reject the appointment with @Model.PatientName?">
+                  data-vt-confirm="@L["Reject the appointment with {0}?", Model.PatientName]">
                 <input type="hidden" name="appointmentId" value="@Model.Id" />
-                <button type="submit" class="vt-btn vt-btn--danger vt-btn--xs">Reject</button>
+                <button type="submit" class="vt-btn vt-btn--danger vt-btn--xs">@L["Reject"]</button>
             </form>
         }
         else if (Model.Status == AppointmentStatus.Confirmed)
         {
             <form method="post" asp-controller="DoctorAppointments" asp-action="Complete" class="vt-inline-form">
                 <input type="hidden" name="appointmentId" value="@Model.Id" />
-                <button type="submit" class="vt-btn vt-btn--primary vt-btn--xs">Completed</button>
+                <button type="submit" class="vt-btn vt-btn--primary vt-btn--xs">@L["Completed"]</button>
             </form>
             <form method="post" asp-controller="DoctorAppointments" asp-action="NoShow" class="vt-inline-form"
-                  data-vt-confirm="Mark @Model.PatientName as no-show?">
+                  data-vt-confirm="@L["Mark {0} as no-show?", Model.PatientName]">
                 <input type="hidden" name="appointmentId" value="@Model.Id" />
-                <button type="submit" class="vt-btn vt-btn--outline vt-btn--xs">No-show</button>
+                <button type="submit" class="vt-btn vt-btn--outline vt-btn--xs">@L["No-show"]</button>
             </form>
         }
         else if (Model.Status == AppointmentStatus.Completed)
         {
             <a class="vt-btn vt-btn--outline vt-btn--xs" asp-controller="Prescriptions" asp-action="Index"
                asp-route-appointmentId="@Model.Id">
-                <partial name="_VtIcon" model='"pill:15"' /> Prescription
+                <partial name="_VtIcon" model='"pill:15"' /> @L["Prescription"]
             </a>
             <a class="vt-btn vt-btn--outline vt-btn--xs" asp-controller="MedicalRecords" asp-action="Edit"
                asp-route-appointmentId="@Model.Id">
-                <partial name="_VtIcon" model='"history:15"' /> Medical record
+                <partial name="_VtIcon" model='"history:15"' /> @L["Medical record"]
             </a>
         }
     </div>

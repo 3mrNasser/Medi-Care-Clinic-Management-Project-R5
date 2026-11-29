@@ -10,29 +10,29 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Doctors</h1>
-        <p class="vt-page-sub">Approve new doctors so patients can find and book them.</p>
+        <h1 class="vt-page-title">@L["Doctors"]</h1>
+        <p class="vt-page-sub">@L["Approve new doctors so patients can find and book them."]</p>
     </div>
 </header>
 
 <partial name="_VtAlerts" />
 
 <div class="vt-stats">
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@list.Count</span><span class="vt-stat-tile__label">Doctors</span></div>
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@pending</span><span class="vt-stat-tile__label">Waiting for approval</span></div>
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@(list.Count - pending)</span><span class="vt-stat-tile__label">Approved</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@list.Count</span><span class="vt-stat-tile__label">@L["Doctors"]</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@pending</span><span class="vt-stat-tile__label">@L["Waiting for approval"]</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@(list.Count - pending)</span><span class="vt-stat-tile__label">@L["Approved"]</span></div>
 </div>
 
 @if (!list.Any())
 {
     <section class="vt-empty">
         <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"doctor:30"' /></span>
-        <h2 class="vt-empty__title">No doctors yet</h2>
-        <p class="vt-empty__text">Doctors appear here after they sign up.</p>
+        <h2 class="vt-empty__title">@L["No doctors yet"]</h2>
+        <p class="vt-empty__text">@L["Doctors appear here after they sign up."]</p>
     </section>
 }
 else
@@ -41,7 +41,7 @@ else
         <div class="vt-table-wrap">
             <table class="vt-table">
                 <thead>
-                    <tr><th>Doctor</th><th>Specialty</th><th>Clinic</th><th>Fee</th><th>Rating</th><th>Status</th><th><span class="vt-sr-only">Actions</span></th></tr>
+                    <tr><th>@L["Doctor"]</th><th>@L["Specialty"]</th><th>@L["Clinic"]</th><th>@L["Fee"]</th><th>@L["Rating"]</th><th>@L["Status"]</th><th><span class="vt-sr-only">@L["Actions"]</span></th></tr>
                 </thead>
                 <tbody>
                     @foreach (var d in list)
@@ -52,40 +52,40 @@ else
                                 <div class="vt-admin-doc">
                                     <partial name="_VtDoctorAvatar" model='(d, "vt-doc-summary__avatar")' />
                                     <span><strong>@d.FullName</strong><br /><span class="vt-muted">@d.Email</span>
-                                        @if (d.YearsOfExperience is > 0) { <br /><span class="vt-muted">@d.YearsOfExperience yrs experience</span> }
+                                        @if (d.YearsOfExperience is > 0) { <br /><span class="vt-muted">@L["{0} yrs experience", d.YearsOfExperience]</span> }
                                         @if (!string.IsNullOrWhiteSpace(d.ClinicPhone)) { <br /><span class="vt-muted">@d.ClinicPhone</span> }
                                     </span>
                                 </div>
                                 @if (!string.IsNullOrWhiteSpace(d.Bio))
                                 {
-                                    <details class="vt-admin-doc__bio"><summary>About</summary>@d.Bio</details>
+                                    <details class="vt-admin-doc__bio"><summary>@L["About"]</summary>@d.Bio</details>
                                 }
                             </td>
-                            <td>@(string.IsNullOrWhiteSpace(d.Specialty) ? "—" : d.Specialty)</td>
+                            <td>@(string.IsNullOrWhiteSpace(d.Specialty) ? "—" : L[d.Specialty])</td>
                             <td>@(string.IsNullOrWhiteSpace(d.ClinicAddress) ? "—" : d.ClinicAddress)</td>
-                            <td>@d.ConsultationFee.ToString("0") EGP</td>
+                            <td>@L["{0} EGP", d.ConsultationFee.ToString("0")]</td>
                             <td><partial name="_VtStars" model="d" /></td>
                             <td>
                                 @if (d.IsApproved)
                                 {
-                                    <span class="vt-badge vt-badge--confirmed">Approved</span>
+                                    <span class="vt-badge vt-badge--confirmed">@L["Approved"]</span>
                                 }
                                 else if (complete)
                                 {
-                                    <span class="vt-badge vt-badge--pending">Pending</span>
+                                    <span class="vt-badge vt-badge--pending">@L["Pending"]</span>
                                 }
                                 else
                                 {
-                                    <span class="vt-badge vt-badge--cancelled">Profile incomplete</span>
+                                    <span class="vt-badge vt-badge--cancelled">@L["Profile incomplete"]</span>
                                 }
                             </td>
                             <td>
                                 @if (d.IsApproved)
                                 {
                                     <form method="post" asp-controller="Admin" asp-action="Unapprove" class="vt-inline-form"
-                                          data-vt-confirm="Hide @d.FullName from patients?">
+                                          data-vt-confirm="@L["Hide {0} from patients?", d.FullName]">
                                         <input type="hidden" name="doctorId" value="@d.Id" />
-                                        <button type="submit" class="vt-btn vt-btn--outline vt-btn--xs">Remove approval</button>
+                                        <button type="submit" class="vt-btn vt-btn--outline vt-btn--xs">@L["Remove approval"]</button>
                                     </form>
                                 }
                                 else
@@ -93,7 +93,7 @@ else
                                     <form method="post" asp-controller="Admin" asp-action="Approve" class="vt-inline-form">
                                         <input type="hidden" name="doctorId" value="@d.Id" />
                                         <button type="submit" class="vt-btn vt-btn--success vt-btn--xs" disabled="@(!complete)"
-                                                title="@(complete ? null : "The doctor must add a specialty and clinic address first")">Approve</button>
+                                                title="@(complete ? null : L["The doctor must add a specialty and clinic address first"])">@L["Approve"]</button>
                                     </form>
                                 }
                             </td>

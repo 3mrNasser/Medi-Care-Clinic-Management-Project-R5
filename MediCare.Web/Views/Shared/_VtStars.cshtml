@@ -2,7 +2,7 @@
 @* Average rating: "★ 4.6 (12)", or "New" when nobody has rated yet. *@
 @if (Model.AverageRating is { } avg)
 {
-    <span class="vt-stars" title="@avg.ToString("0.0") out of 5 from @Model.ReviewCount @(Model.ReviewCount == 1 ? "review" : "reviews")">
+    <span class="vt-stars" title="@(Model.ReviewCount == 1 ? L["{0} out of 5 from 1 review", avg.ToString("0.0")] : L["{0} out of 5 from {1} reviews", avg.ToString("0.0"), Model.ReviewCount])">
         <span class="vt-stars__icon" aria-hidden="true">★</span>
         @avg.ToString("0.0")
         <span class="vt-stars__count">(@Model.ReviewCount)</span>
@@ -10,5 +10,5 @@
 }
 else
 {
-    <span class="vt-stars vt-stars--new"><span class="vt-stars__icon" aria-hidden="true">☆</span> New</span>
+    <span class="vt-stars vt-stars--new"><span class="vt-stars__icon" aria-hidden="true">☆</span> @L["New"]</span>
 }

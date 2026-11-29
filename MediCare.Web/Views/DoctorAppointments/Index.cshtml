@@ -18,29 +18,29 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Appointments</h1>
-        <p class="vt-page-sub">Confirm new requests and manage today's schedule.</p>
+        <h1 class="vt-page-title">@L["Appointments"]</h1>
+        <p class="vt-page-sub">@L["Confirm new requests and manage today's schedule."]</p>
     </div>
 </header>
 
 <partial name="_VtAlerts" />
 
 <div class="vt-stats">
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@todayCount</span><span class="vt-stat-tile__label">Today</span></div>
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@pending</span><span class="vt-stat-tile__label">Pending requests</span></div>
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@confirmed</span><span class="vt-stat-tile__label">Confirmed upcoming</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@todayCount</span><span class="vt-stat-tile__label">@L["Today"]</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@pending</span><span class="vt-stat-tile__label">@L["Pending requests"]</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@confirmed</span><span class="vt-stat-tile__label">@L["Confirmed upcoming"]</span></div>
 </div>
 
 <div class="vt-tabs" role="tablist" data-vt-tabs>
     <button type="button" class="vt-tab" role="tab" aria-selected="true" aria-controls="vt-tab-list" id="vt-tab-list-btn">
-        <partial name="_VtIcon" model='"list:16"' /> List
+        <partial name="_VtIcon" model='"list:16"' /> @L["List"]
     </button>
     <button type="button" class="vt-tab" role="tab" aria-selected="false" aria-controls="vt-tab-calendar" id="vt-tab-calendar-btn">
-        <partial name="_VtIcon" model='"calendar:16"' /> Calendar
+        <partial name="_VtIcon" model='"calendar:16"' /> @L["Calendar"]
     </button>
 </div>
 
@@ -49,21 +49,21 @@
     {
         <section class="vt-empty">
             <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"calendar:30"' /></span>
-            <h2 class="vt-empty__title">No appointments yet</h2>
-            <p class="vt-empty__text">New booking requests from patients will appear here.</p>
-            <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Availability" asp-action="Index">Set working hours</a>
+            <h2 class="vt-empty__title">@L["No appointments yet"]</h2>
+            <p class="vt-empty__text">@L["New booking requests from patients will appear here."]</p>
+            <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Availability" asp-action="Index">@L["Set working hours"]</a>
         </section>
     }
     @if (active.Any())
     {
-        <h2 class="vt-section-label">Upcoming</h2>
+        <h2 class="vt-section-label">@L["Upcoming"]</h2>
         <div class="vt-list">
             @foreach (var a in active) { <partial name="_DoctorAppointmentRow" model="a" view-data="ViewData" /> }
         </div>
     }
     @if (history.Any())
     {
-        <h2 class="vt-section-label">History</h2>
+        <h2 class="vt-section-label">@L["History"]</h2>
         <div class="vt-list">
             @foreach (var a in history) { <partial name="_DoctorAppointmentRow" model="a" view-data="ViewData" /> }
         </div>

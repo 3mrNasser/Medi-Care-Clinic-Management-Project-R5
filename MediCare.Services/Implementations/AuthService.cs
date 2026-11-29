@@ -40,9 +40,8 @@ public class AuthService : IAuthService
         {
             if (doctor == null)
                 return AuthResult.Fail("", "Please fill in your specialty, clinic address and consultation fee.");
-            var profileError = DoctorProfileRules.Validate(doctor);
-            if (profileError != null)
-                return AuthResult.Fail("", profileError);
+            if (DoctorProfileRules.ValidateField(doctor) is { } profileError)
+                return AuthResult.Fail(profileError.Field, profileError.Message);
 
             var allowed = await _unitOfWork.Specializations.FindAsync(s => s.IsActive && s.Name == doctor.Specialty);
             if (!allowed.Any())

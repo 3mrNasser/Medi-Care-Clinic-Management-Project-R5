@@ -2,13 +2,13 @@
 @{
     ViewData["Title"] = "Something went wrong";
 }
-<h1>Something went wrong</h1>
-<p class="vt-prose__meta">Sorry, we couldn't finish your request. Please try again in a moment.</p>
-<p>If it keeps happening, email us at <a href="mailto:vitalamedicare@gmail.com">vitalamedicare@gmail.com</a> and include the reference below.</p>
+<h1>@L["Something went wrong"]</h1>
+<p class="vt-prose__meta">@L["Sorry, we couldn't finish your request. Please try again in a moment."]</p>
+<p>@L["If it keeps happening, email us at"] <a href="mailto:vitalamedicare@gmail.com">vitalamedicare@gmail.com</a> @L["and include the reference below."]</p>
 
 @if (Model.ShowRequestId)
 {
-    <p><strong>Reference:</strong> <code>@Model.RequestId</code></p>
+    <p><strong>@L["Reference:"]</strong> <code>@Model.RequestId</code></p>
 }
 
-<p><a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Home" asp-action="Index">Back to home</a></p>
+<p><a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Home" asp-action="Index">@L["Back to home"]</a></p>

@@ -9,12 +9,12 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Patients</h1>
-        <p class="vt-page-sub">@Model.Count patient@(Model.Count == 1 ? "" : "s")@(string.IsNullOrWhiteSpace(q) ? "" : $" matching “{q}”"). Block an account to stop it signing in.</p>
+        <h1 class="vt-page-title">@L["Patients"]</h1>
+        <p class="vt-page-sub">@(Model.Count == 1 ? L["1 patient"] : L["{0} patients", Model.Count])@(string.IsNullOrWhiteSpace(q) ? "" : " " + L["matching “{0}”", q]). @L["Block an account to stop it signing in."]</p>
     </div>
 </header>
 
@@ -22,11 +22,11 @@
 
 <form method="get" asp-action="Patients" class="vt-toolbar">
     <div class="vt-field vt-field--grow">
-        <label class="vt-label vt-label--sm" for="q">Search</label>
-        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" placeholder="Name or email" />
+        <label class="vt-label vt-label--sm" for="q">@L["Search"]</label>
+        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" placeholder="@L["Name or email"]" />
     </div>
     <div class="vt-field" style="flex:0 0 auto">
-        <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm"><partial name="_VtIcon" model='"search:18"' /> Search</button>
+        <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm"><partial name="_VtIcon" model='"search:18"' /> @L["Search"]</button>
     </div>
 </form>
 
@@ -34,8 +34,8 @@
 {
     <section class="vt-empty">
         <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"user:30"' /></span>
-        <h2 class="vt-empty__title">No patients found</h2>
-        <p class="vt-empty__text">Patients appear here after they sign up.</p>
+        <h2 class="vt-empty__title">@L["No patients found"]</h2>
+        <p class="vt-empty__text">@L["Patients appear here after they sign up."]</p>
     </section>
 }
 else
@@ -43,7 +43,7 @@ else
     <section class="vt-card">
         <div class="vt-table-wrap">
             <table class="vt-table">
-                <thead><tr><th>Patient</th><th>Phone</th><th>Joined</th><th>Appointments</th><th>Status</th><th><span class="vt-sr-only">Actions</span></th></tr></thead>
+                <thead><tr><th>@L["Patient"]</th><th>@L["Phone"]</th><th>@L["Joined"]</th><th>@L["Appointments"]</th><th>@L["Status"]</th><th><span class="vt-sr-only">@L["Actions"]</span></th></tr></thead>
                 <tbody>
                     @foreach (var p in Model)
                     {
@@ -53,16 +53,16 @@ else
                             <td>@p.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
                             <td>@p.AppointmentCount</td>
                             <td>
-                                @if (p.IsLocked) { <span class="vt-badge vt-badge--rejected">Blocked</span> }
-                                else { <span class="vt-badge vt-badge--confirmed">Active</span> }
+                                @if (p.IsLocked) { <span class="vt-badge vt-badge--rejected">@L["Blocked"]</span> }
+                                else { <span class="vt-badge vt-badge--confirmed">@L["Active"]</span> }
                             </td>
                             <td>
                                 <form method="post" asp-action="SetPatientLocked" class="vt-inline-form"
-                                      data-vt-confirm="@(p.IsLocked ? $"Unblock {p.FullName}?" : $"Block {p.FullName}? They won't be able to sign in.")">
+                                      data-vt-confirm="@(p.IsLocked ? L["Unblock {0}?", p.FullName] : L["Block {0}? They won't be able to sign in.", p.FullName])">
                                     <input type="hidden" name="patientId" value="@p.Id" />
                                     <input type="hidden" name="locked" value="@(p.IsLocked ? "false" : "true")" />
                                     <input type="hidden" name="q" value="@q" />
-                                    <button type="submit" class="vt-btn @(p.IsLocked ? "vt-btn--outline" : "vt-btn--danger") vt-btn--xs">@(p.IsLocked ? "Unblock" : "Block")</button>
+                                    <button type="submit" class="vt-btn @(p.IsLocked ? "vt-btn--outline" : "vt-btn--danger") vt-btn--xs">@(p.IsLocked ? L["Unblock"] : L["Block"])</button>
                                 </form>
                             </td>
                         </tr>

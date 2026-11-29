@@ -10,7 +10,7 @@
         <div class="vt-row__meta">
             <span><partial name="_VtIcon" model='"calendar:15"' /> @Model.Date.ToString("ddd, d MMM yyyy")</span>
             <span><partial name="_VtIcon" model='"clock:15"' /> @Model.StartTime.ToString("HH:mm")</span>
-            <span class="vt-chip-type">@Model.TypeName</span>
+            <span class="vt-chip-type">@L[Model.TypeName]</span>
             @if (!string.IsNullOrWhiteSpace(Model.Reason))
             {
                 <span>“@Model.Reason”</span>
@@ -21,11 +21,11 @@
         <partial name="_VtStatusBadge" model="Model.Status" />
         @if (Model.Status == AppointmentStatus.Pending || Model.Status == AppointmentStatus.Confirmed)
         {
-            <a class="vt-btn vt-btn--outline vt-btn--xs" asp-controller="MyAppointments" asp-action="Reschedule" asp-route-appointmentId="@Model.Id">Reschedule</a>
+            <a class="vt-btn vt-btn--outline vt-btn--xs" asp-controller="MyAppointments" asp-action="Reschedule" asp-route-appointmentId="@Model.Id">@L["Reschedule"]</a>
             <form method="post" asp-controller="MyAppointments" asp-action="Cancel" class="vt-inline-form"
-                  data-vt-confirm="Cancel your appointment with @Model.DoctorName on @Model.Date.ToString("d MMM") at @Model.StartTime.ToString("HH:mm")?">
+                  data-vt-confirm="@L["Cancel your appointment with {0} on {1} at {2}?", Model.DoctorName, Model.Date.ToString("d MMM"), Model.StartTime.ToString("HH:mm")]">
                 <input type="hidden" name="appointmentId" value="@Model.Id" />
-                <button type="submit" class="vt-btn vt-btn--danger vt-btn--xs">Cancel</button>
+                <button type="submit" class="vt-btn vt-btn--danger vt-btn--xs">@L["Cancel"]</button>
             </form>
         }
     </div>
@@ -35,23 +35,23 @@
         var ratings = ViewBag.Ratings as IReadOnlyDictionary<int, int>;
         if (ratings is not null && ratings.TryGetValue(Model.Id, out var given))
         {
-            <p class="vt-rated">You rated this visit <span class="vt-stars__icon" aria-label="@given out of 5">@(new string('★', given))@(new string('☆', 5 - given))</span></p>
+            <p class="vt-rated">@L["You rated this visit"] <span class="vt-stars__icon" aria-label="@L["{0} out of 5", given]">@(new string('★', given))@(new string('☆', 5 - given))</span></p>
         }
         else
         {
             <form method="post" asp-controller="MyAppointments" asp-action="Rate" class="vt-rate">
                 <input type="hidden" name="appointmentId" value="@Model.Id" />
-                <span class="vt-rate__label" id="rate-label-@Model.Id">Rate your visit</span>
+                <span class="vt-rate__label" id="rate-label-@Model.Id">@L["Rate your visit"]</span>
                 @* Stars are in reverse order so CSS can light up the hovered star and the ones before it. *@
                 <fieldset class="vt-rate__stars" aria-labelledby="rate-label-@Model.Id">
                     @for (var star = 5; star >= 1; star--)
                     {
                         <input type="radio" id="rate-@Model.Id-@star" name="rating" value="@star" required />
-                        <label for="rate-@Model.Id-@star" title="@star @(star == 1 ? "star" : "stars")">★<span class="vt-sr-only">@star @(star == 1 ? "star" : "stars")</span></label>
+                        <label for="rate-@Model.Id-@star" title="@(star == 1 ? L["1 star"] : L["{0} stars", star])">★<span class="vt-sr-only">@(star == 1 ? L["1 star"] : L["{0} stars", star])</span></label>
                     }
                 </fieldset>
-                <input class="vt-input vt-rate__comment" name="comment" maxlength="500" placeholder="Add a comment (optional)" aria-label="Comment" />
-                <button type="submit" class="vt-btn vt-btn--primary vt-btn--xs">Submit</button>
+                <input class="vt-input vt-rate__comment" name="comment" maxlength="500" placeholder="@L["Add a comment (optional)"]" aria-label="@L["Comment"]" />
+                <button type="submit" class="vt-btn vt-btn--primary vt-btn--xs">@L["Submit"]</button>
             </form>
         }
     }

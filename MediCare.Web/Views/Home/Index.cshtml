@@ -30,24 +30,25 @@
                 <img class="vt-brand__logo" src="~/images/vitala/logo.png" width="29" height="31" alt="" />
                 <span class="vt-brand__text">
                     <span class="vt-brand__name">Vitala</span>
-                    <span class="vt-brand__tagline">Connecting You To Better Health</span>
+                    <span class="vt-brand__tagline">@L["Connecting You To Better Health"]</span>
                 </span>
             </a>
 
-            <button type="button" class="vt-nav__toggle" data-vt-nav-toggle="#vt-nav-menu" aria-controls="vt-nav-menu" aria-expanded="false" aria-label="Toggle navigation">
+            <button type="button" class="vt-nav__toggle" data-vt-nav-toggle="#vt-nav-menu" aria-controls="vt-nav-menu" aria-expanded="false" aria-label="@L["Toggle navigation"]">
                 <partial name="_VtIcon" model='"menu:28"' />
             </button>
 
             @* The menu is split from the brand only so it can collapse on mobile *@
             <div class="vt-nav__menu" id="vt-nav-menu">
-                <nav aria-label="Primary">
+                <nav aria-label="@L["Primary"]">
                     <ul class="vt-nav__links">
-                        <li><a class="is-active" asp-controller="Home" asp-action="Index" aria-current="page">Home</a></li>
-                        <li><a asp-controller="Doctors" asp-action="Index">Find Specialist</a></li>
-                        <li><a asp-controller="@appointmentsController" asp-action="Index">My Appointments</a></li>
+                        <li><a class="is-active" asp-controller="Home" asp-action="Index" aria-current="page">@L["Home"]</a></li>
+                        <li><a asp-controller="Doctors" asp-action="Index">@L["Find Specialist"]</a></li>
+                        <li><a asp-controller="@appointmentsController" asp-action="Index">@L["My Appointments"]</a></li>
                     </ul>
                 </nav>
                 <div class="vt-nav__actions">
+                    <partial name="_LangToggle" model='"vt-lang--light"' />
                     @if (signedIn)
                     {
                         <span class="vt-nav__user" title="@User.Identity!.Name">
@@ -55,18 +56,18 @@
                             <span class="vt-nav__user-name">@(User.FindFirst("FullName")?.Value ?? User.Identity!.Name)</span>
                             @if (role is not null)
                             {
-                                <span class="vt-nav__role">@role</span>
+                                <span class="vt-nav__role">@L[role]</span>
                             }
                         </span>
                         @* Log out must be a POST with the anti-forgery token (added by the form tag helper), not a link. *@
                         <form class="vt-inline-form" method="post" asp-controller="Account" asp-action="Logout">
-                            <button type="submit" class="vt-btn vt-btn--outline-light">Log Out</button>
+                            <button type="submit" class="vt-btn vt-btn--outline-light">@L["Log Out"]</button>
                         </form>
                     }
                     else
                     {
-                        <a class="vt-btn vt-btn--outline-light" asp-controller="Account" asp-action="Login">Log In</a>
-                        <a class="vt-btn vt-btn--white" asp-controller="Account" asp-action="SelectRole">Get Started</a>
+                        <a class="vt-btn vt-btn--outline-light" asp-controller="Account" asp-action="Login">@L["Log In"]</a>
+                        <a class="vt-btn vt-btn--white" asp-controller="Account" asp-action="SelectRole">@L["Get Started"]</a>
                     }
                 </div>
             </div>
@@ -74,21 +75,20 @@
 
         <section class="vt-hero">
             <div>
-                <span class="vt-pill">All-in-one healthcare web platform</span>
-                <h1 class="vt-hero__title">Connecting You To <span>Better Health.</span></h1>
+                <span class="vt-pill">@L["All-in-one healthcare web platform"]</span>
+                <h1 class="vt-hero__title">@L["Connecting You To"] <span>@L["Better Health."]</span></h1>
                 <p class="vt-hero__text">
-                    Book appointments with top specialists, keep your prescriptions and medical records
-                    in one place, and stay connected with trusted healthcare providers.
+                    @L["Book appointments with top specialists, keep your prescriptions and medical records in one place, and stay connected with trusted healthcare providers."]
                 </p>
                 <div class="vt-hero__cta">
                     @if (showDashboard)
                     {
-                        <a class="vt-btn vt-btn--white vt-btn--lg" asp-controller="@dashController" asp-action="@dashAction">Go to Dashboard</a>
+                        <a class="vt-btn vt-btn--white vt-btn--lg" asp-controller="@dashController" asp-action="@dashAction">@L["Go to Dashboard"]</a>
                     }
                     else if (!signedIn)
                     {
-                        <a class="vt-btn vt-btn--white vt-btn--lg" asp-controller="Account" asp-action="SelectRole">Get Started Free</a>
-                        <a class="vt-btn vt-btn--glass vt-btn--lg" asp-controller="Account" asp-action="Login">Sign In to Portal</a>
+                        <a class="vt-btn vt-btn--white vt-btn--lg" asp-controller="Account" asp-action="SelectRole">@L["Get Started Free"]</a>
+                        <a class="vt-btn vt-btn--glass vt-btn--lg" asp-controller="Account" asp-action="Login">@L["Sign In to Portal"]</a>
                     }
                 </div>
             </div>
@@ -99,9 +99,9 @@
                     <a class="vt-doctor-highlight" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@featured.Id">
                         <partial name="_VtDoctorAvatar" model='(featured, "vt-doctor-highlight__photo")' />
                         <div>
-                            <span class="vt-eyebrow">Verified Specialist</span>
+                            <span class="vt-eyebrow">@L["Verified Specialist"]</span>
                             <h2 class="vt-doctor-highlight__name">@featured.FullName</h2>
-                            <p class="vt-doctor-highlight__meta">@featured.Specialty • EGP @featured.ConsultationFee.ToString("0")@(featured.AverageRating is { } avg ? $" • {avg:0.0} ★" : "")</p>
+                            <p class="vt-doctor-highlight__meta">@L[featured.Specialty ?? ""] • @L["EGP {0}", featured.ConsultationFee.ToString("0")]@(featured.AverageRating is { } avg ? $" • {avg:0.0} ★" : "")</p>
                         </div>
                     </a>
                 }
@@ -110,40 +110,40 @@
                     <div class="vt-doctor-highlight">
                         <div class="vt-doctor-highlight__photo" aria-hidden="true"><partial name="_VtIcon" model='"doctor:40"' /></div>
                         <div>
-                            <span class="vt-eyebrow">Verified Specialists</span>
-                            <h2 class="vt-doctor-highlight__name">Doctors are joining</h2>
-                            <p class="vt-doctor-highlight__meta">Every doctor is approved by our team first.</p>
+                            <span class="vt-eyebrow">@L["Verified Specialists"]</span>
+                            <h2 class="vt-doctor-highlight__name">@L["Doctors are joining"]</h2>
+                            <p class="vt-doctor-highlight__meta">@L["Every doctor is approved by our team first."]</p>
                         </div>
                     </div>
                 }
                 <div class="vt-stat-grid">
-                    <div class="vt-stat"><strong>@doctorCount @(doctorCount == 1 ? "Doctor" : "Doctors")</strong><span>Instant booking</span></div>
-                    <div class="vt-stat"><strong>@specialtyCount @(specialtyCount == 1 ? "Specialty" : "Specialties")</strong><span>Records &amp; prescriptions</span></div>
+                    <div class="vt-stat"><strong>@(doctorCount == 1 ? L["1 Doctor"] : L["{0} Doctors", doctorCount])</strong><span>@L["Instant booking"]</span></div>
+                    <div class="vt-stat"><strong>@(specialtyCount == 1 ? L["1 Specialty"] : L["{0} Specialties", specialtyCount])</strong><span>@L["Records & prescriptions"]</span></div>
                 </div>
             </div>
         </section>
 
-        <section class="vt-features" aria-label="Features">
+        <section class="vt-features" aria-label="@L["Features"]">
             <a class="vt-feature" id="find-specialist" asp-controller="Doctors" asp-action="Index">
                 <span class="vt-feature__icon">
                     <partial name="_VtIcon" model='"doctor:34"' />
                 </span>
-                <h3 class="vt-feature__title">Find Your Specialist</h3>
-                <p class="vt-feature__text">Book appointments with top doctors easily.</p>
+                <h3 class="vt-feature__title">@L["Find Your Specialist"]</h3>
+                <p class="vt-feature__text">@L["Book appointments with top doctors easily."]</p>
             </a>
             <a class="vt-feature" id="my-appointments" asp-controller="MyAppointments" asp-action="Index">
                 <span class="vt-feature__icon">
                     <partial name="_VtIcon" model='"calendar:34"' />
                 </span>
-                <h3 class="vt-feature__title">Manage Appointments</h3>
-                <p class="vt-feature__text">Track or cancel your bookings in one place.</p>
+                <h3 class="vt-feature__title">@L["Manage Appointments"]</h3>
+                <p class="vt-feature__text">@L["Track or cancel your bookings in one place."]</p>
             </a>
             <a class="vt-feature" id="medical-records" asp-controller="MyMedicalRecords" asp-action="Index">
                 <span class="vt-feature__icon">
                     <partial name="_VtIcon" model='"history:34"' />
                 </span>
-                <h3 class="vt-feature__title">Medical Records</h3>
-                <p class="vt-feature__text">Your diagnoses and doctor's notes after every visit.</p>
+                <h3 class="vt-feature__title">@L["Medical Records"]</h3>
+                <p class="vt-feature__text">@L["Your diagnoses and doctor's notes after every visit."]</p>
             </a>
         </section>
     </div>

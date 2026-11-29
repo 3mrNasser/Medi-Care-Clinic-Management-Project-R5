@@ -8,14 +8,14 @@
             <strong class="vt-doc-summary__name">@Model.FullName</strong>
             @if (!string.IsNullOrWhiteSpace(Model.Specialty))
             {
-                <span class="vt-doc-summary__spec">@Model.Specialty</span>
+                <span class="vt-doc-summary__spec">@L[Model.Specialty]</span>
             }
             <span class="vt-doc-summary__meta">
                 @if (!string.IsNullOrWhiteSpace(Model.ClinicAddress))
                 {
                     <span><partial name="_VtIcon" model='"pin:14"' /> @Model.ClinicAddress</span>
                 }
-                <span><strong>@Model.ConsultationFee.ToString("0") EGP</strong> per visit</span>
+                <span><strong>@L["{0} EGP", Model.ConsultationFee.ToString("0")]</strong> @L["per visit"]</span>
             </span>
         </div>
     </div>

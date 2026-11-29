@@ -8,22 +8,25 @@ public static class DoctorProfileRules
     public const int MaxPhotoBytes = 2 * 1024 * 1024;
 
     /// <summary>Trims the input and returns an error message, or null when it's valid.</summary>
-    public static string? Validate(DoctorProfileInput input)
+    public static string? Validate(DoctorProfileInput input) => ValidateField(input)?.Message;
+
+    /// <summary>Like <see cref="Validate"/>, but also names the field that is wrong, so a form can show the error under it.</summary>
+    public static (string Field, string Message)? ValidateField(DoctorProfileInput input)
     {
         input.Specialty = (input.Specialty ?? "").Trim();
         input.ClinicAddress = (input.ClinicAddress ?? "").Trim();
         input.ClinicPhone = string.IsNullOrWhiteSpace(input.ClinicPhone) ? null : input.ClinicPhone.Trim();
         input.Bio = string.IsNullOrWhiteSpace(input.Bio) ? null : input.Bio.Trim();
 
-        if (input.Specialty.Length == 0) return "Specialty is required.";
-        if (input.Specialty.Length > 100) return "Specialty must be 100 characters or fewer.";
-        if (input.ClinicAddress.Length == 0) return "Clinic address is required.";
-        if (input.ClinicAddress.Length > 250) return "Clinic address must be 250 characters or fewer.";
-        if (input.ConsultationFee <= 0 || input.ConsultationFee > 100000) return "Enter a consultation fee between 1 and 100,000 EGP.";
+        if (input.Specialty.Length == 0) return ("Specialty", "Specialty is required.");
+        if (input.Specialty.Length > 100) return ("Specialty", "Specialty must be 100 characters or fewer.");
+        if (input.ClinicAddress.Length == 0) return ("ClinicAddress", "Clinic address is required.");
+        if (input.ClinicAddress.Length > 250) return ("ClinicAddress", "Clinic address must be 250 characters or fewer.");
+        if (input.ConsultationFee <= 0 || input.ConsultationFee > 100000) return ("ConsultationFee", "Enter a consultation fee between 1 and 100,000 EGP.");
         if (input.ClinicPhone is { } phone && (phone.Length > 30 || !phone.All(c => char.IsDigit(c) || "+- ()".Contains(c))))
-            return "Enter a valid clinic phone number.";
-        if (input.YearsOfExperience is < 0 or > 70) return "Years of experience must be between 0 and 70.";
-        if (input.Bio is { Length: > 1000 }) return "About you must be 1000 characters or fewer.";
+            return ("ClinicPhone", "Enter a valid clinic phone number.");
+        if (input.YearsOfExperience is < 0 or > 70) return ("YearsOfExperience", "Years of experience must be between 0 and 70.");
+        if (input.Bio is { Length: > 1000 }) return ("Bio", "About you must be 1000 characters or fewer.");
         return null;
     }
 

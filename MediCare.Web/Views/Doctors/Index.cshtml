@@ -17,63 +17,63 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Find a Specialist</h1>
-        <p class="vt-page-sub">Search by specialty, doctor name or location, then book a time that suits you.</p>
+        <h1 class="vt-page-title">@L["Find a Specialist"]</h1>
+        <p class="vt-page-sub">@L["Search by specialty, doctor name or location, then book a time that suits you."]</p>
     </div>
 </header>
 
 <partial name="_VtAlerts" />
 
-<section class="vt-card vt-search-card" aria-label="Search doctors">
+<section class="vt-card vt-search-card" aria-label="@L["Search doctors"]">
     <form method="get" asp-controller="Doctors" asp-action="Index" class="vt-form-grid vt-form-grid--search" data-vt-autosubmit>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="specialty">Specialty</label>
+            <label class="vt-label vt-label--sm" for="specialty">@L["Specialty"]</label>
             <select class="vt-input vt-input--sm" id="specialty" name="specialty">
-                <option value="">All specialties</option>
+                <option value="">@L["All specialties"]</option>
                 @foreach (var s in specialties)
                 {
-                    <option value="@s" selected="@(string.Equals(s, specialty, StringComparison.OrdinalIgnoreCase))">@s</option>
+                    <option value="@s" selected="@(string.Equals(s, specialty, StringComparison.OrdinalIgnoreCase))">@L[s]</option>
                 }
             </select>
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="date">Free on</label>
+            <label class="vt-label vt-label--sm" for="date">@L["Free on"]</label>
             <input class="vt-input vt-input--sm" id="date" name="date" type="date" value="@date?.ToString("yyyy-MM-dd")"
                    min="@DateTime.Today.ToString("yyyy-MM-dd")" />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="name">Doctor name</label>
-            <input class="vt-input vt-input--sm" id="name" name="name" value="@name" placeholder="e.g. Ahmed" />
+            <label class="vt-label vt-label--sm" for="name">@L["Doctor name"]</label>
+            <input class="vt-input vt-input--sm" id="name" name="name" value="@name" placeholder="@L["e.g. Ahmed"]" />
         </div>
         <div class="vt-field">
-            <label class="vt-label vt-label--sm" for="location">Location</label>
-            <input class="vt-input vt-input--sm" id="location" name="location" value="@location" placeholder="e.g. Cairo" />
+            <label class="vt-label vt-label--sm" for="location">@L["Location"]</label>
+            <input class="vt-input vt-input--sm" id="location" name="location" value="@location" placeholder="@L["e.g. Cairo"]" />
         </div>
         <div class="vt-field vt-field--actions">
             <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm">
-                <partial name="_VtIcon" model='"search:18"' /> Search
+                <partial name="_VtIcon" model='"search:18"' /> @L["Search"]
             </button>
             @if (hasFilter)
             {
-                <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="Doctors" asp-action="Index">Clear</a>
+                <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="Doctors" asp-action="Index">@L["Clear"]</a>
             }
         </div>
     </form>
 </section>
 
-<p class="vt-results-meta">@count @(count == 1 ? "doctor" : "doctors") found</p>
+<p class="vt-results-meta">@(count == 1 ? L["1 doctor found"] : L["{0} doctors found", count])</p>
 
 @if (count == 0)
 {
     <section class="vt-empty">
         <span class="vt-empty__icon vt-empty__icon--navy"><partial name="_VtIcon" model='"search:30"' /></span>
-        <h2 class="vt-empty__title">No doctors match your search</h2>
-        <p class="vt-empty__text">Try another specialty or location, or clear the filters.</p>
-        <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Doctors" asp-action="Index">Show all doctors</a>
+        <h2 class="vt-empty__title">@L["No doctors match your search"]</h2>
+        <p class="vt-empty__text">@L["Try another specialty or location, or clear the filters."]</p>
+        <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Doctors" asp-action="Index">@L["Show all doctors"]</a>
     </section>
 }
 else
@@ -85,7 +85,7 @@ else
                 <div class="vt-doctor-card__top">
                     <partial name="_VtDoctorAvatar" model='(d, "vt-initials")' />
                     <div>
-                        <span class="vt-eyebrow">@d.Specialty</span>
+                        <span class="vt-eyebrow">@L[d.Specialty]</span>
                         <h2 class="vt-doctor-card__name">@d.FullName</h2>
                         <partial name="_VtStars" model="d" />
                     </div>
@@ -93,12 +93,12 @@ else
                 <span class="vt-doctor-card__meta"><partial name="_VtIcon" model='"pin:16"' /> @d.ClinicAddress</span>
                 @if (d.YearsOfExperience is > 0)
                 {
-                    <span class="vt-doctor-card__meta"><partial name="_VtIcon" model='"reward:16"' /> @d.YearsOfExperience @(d.YearsOfExperience == 1 ? "year" : "years") of experience</span>
+                    <span class="vt-doctor-card__meta"><partial name="_VtIcon" model='"reward:16"' /> @(d.YearsOfExperience == 1 ? L["1 year of experience"] : L["{0} years of experience", d.YearsOfExperience])</span>
                 }
                 <div class="vt-doctor-card__foot">
-                    <span class="vt-fee">Consultation fee<strong>EGP @d.ConsultationFee.ToString("0.##")</strong></span>
+                    <span class="vt-fee">@L["Consultation fee"]<strong>@L["EGP {0}", d.ConsultationFee.ToString("0.##")]</strong></span>
                     <a class="vt-btn vt-btn--primary vt-btn--sm" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@d.Id"
-                           asp-route-date="@date?.ToString("yyyy-MM-dd")">Book</a>
+                           asp-route-date="@date?.ToString("yyyy-MM-dd")">@L["Book"]</a>
                 </div>
             </article>
         }

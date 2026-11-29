@@ -12,16 +12,16 @@
 }
 
 <header class="vt-page-head">
-    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="Open menu">
+    <button type="button" class="vt-menu-btn" data-vt-sidebar-open aria-controls="vt-sidebar" aria-label="@L["Open menu"]">
         <partial name="_VtIcon" model='"menu"' />
     </button>
     <div class="vt-page-head__text">
-        <h1 class="vt-page-title">Book an appointment</h1>
-        <p class="vt-page-sub">Pick a day, choose a free time and tell the doctor why you're coming.</p>
+        <h1 class="vt-page-title">@L["Book an appointment"]</h1>
+        <p class="vt-page-sub">@L["Pick a day, choose a free time and tell the doctor why you're coming."]</p>
     </div>
     <div class="vt-page-actions">
         <a class="vt-btn vt-btn--outline vt-btn--sm" asp-controller="Doctors" asp-action="Index">
-            <partial name="_VtIcon" model='"back:18"' /> Back to doctors
+            <partial name="_VtIcon" model='"back:18"' /> @L["Back to doctors"]
         </a>
     </div>
 </header>
@@ -33,19 +33,19 @@
         <form method="get" asp-controller="Appointments" asp-action="Book" class="vt-form-grid" data-vt-booking-date-form>
             <input type="hidden" name="doctorId" value="@doctorId" />
             <div class="vt-field">
-                <label class="vt-label vt-label--sm" for="vt-date">Date</label>
+                <label class="vt-label vt-label--sm" for="vt-date">@L["Date"]</label>
                 <input class="vt-input vt-input--sm" id="vt-date" type="date" name="date"
                        value="@date.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" data-vt-booking-date />
             </div>
-            <noscript><button type="submit" class="vt-btn vt-btn--outline vt-btn--sm">Show times</button></noscript>
+            <noscript><button type="submit" class="vt-btn vt-btn--outline vt-btn--sm">@L["Show times"]</button></noscript>
         </form>
 
         <form method="post" asp-controller="Appointments" asp-action="Book" data-vt-booking-form class="vt-mt-lg">
             <input type="hidden" name="doctorId" value="@doctorId" />
             <input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" data-vt-booking-date-hidden />
 
-            <h2 class="vt-card__title">Available times</h2>
-            <div class="vt-slots" role="radiogroup" aria-label="Available times" data-vt-slots>
+            <h2 class="vt-card__title">@L["Available times"]</h2>
+            <div class="vt-slots" role="radiogroup" aria-label="@L["Available times"]" data-vt-slots>
                 @{ var first = true; }
                 @foreach (var t in Model)
                 {
@@ -56,39 +56,39 @@
                     first = false;
                 }
             </div>
-            <p class="vt-muted" data-vt-slots-empty hidden="@(Model.Any())">No available times on this day. Try another date.</p>
+            <p class="vt-muted" data-vt-slots-empty hidden="@(Model.Any())">@L["No available times on this day. Try another date."]</p>
 
             @* Visit types come from AppointmentFactory (Factory Pattern): each has its own price and rule. *@
             <div class="vt-field vt-mt-md">
-                <label class="vt-label vt-label--sm" for="vt-type">Visit type</label>
+                <label class="vt-label vt-label--sm" for="vt-type">@L["Visit type"]</label>
                 <select class="vt-input" id="vt-type" name="type" aria-describedby="vt-type-help">
                     @foreach (var kind in MediCare.Services.Appointments.AppointmentFactory.All)
                     {
                         var price = MediCare.Services.Appointments.AppointmentFactory.PriceFor(kind.Type, doctor?.ConsultationFee ?? 0);
-                        <option value="@kind.Type">@kind.DisplayName — @price.ToString("0.##") EGP</option>
+                        <option value="@kind.Type">@L[kind.DisplayName] — @L["{0} EGP", price.ToString("0.##")]</option>
                     }
                 </select>
                 <ul class="vt-muted vt-type-help" id="vt-type-help">
                     @foreach (var kind in MediCare.Services.Appointments.AppointmentFactory.All)
                     {
-                        <li><strong>@kind.DisplayName:</strong> @kind.Description</li>
+                        <li><strong>@L[kind.DisplayName]:</strong> @L.Translate(kind.Description)</li>
                     }
                 </ul>
             </div>
 
             <div class="vt-field">
-                <label class="vt-label vt-label--sm" for="reason">Reason for visit <span class="vt-muted">(optional)</span></label>
-                <textarea class="vt-input" id="reason" name="reason" maxlength="500" placeholder="e.g. Headache for two days"></textarea>
+                <label class="vt-label vt-label--sm" for="reason">@L["Reason for visit"] <span class="vt-muted">@L["(optional)"]</span></label>
+                <textarea class="vt-input" id="reason" name="reason" maxlength="500" placeholder="@L["e.g. Headache for two days"]"></textarea>
             </div>
 
             <button type="submit" class="vt-btn vt-btn--primary vt-btn--block vt-btn--submit vt-mt-md" data-vt-booking-submit disabled="@(!Model.Any())">
-                Book appointment
+                @L["Book appointment"]
             </button>
         </form>
     </section>
 
     <aside class="vt-card">
-        <h2 class="vt-card__title">Your doctor</h2>
+        <h2 class="vt-card__title">@L["Your doctor"]</h2>
         <partial name="_VtDoctorSummary" model="ViewBag.Doctor as MediCare.Services.DTOs.DoctorDto" />
         @if (doctor is not null)
         {
@@ -101,7 +101,7 @@
                     <partial name="_VtStars" model="doctor" />
                     @if (doctor.YearsOfExperience is > 0)
                     {
-                        <span><partial name="_VtIcon" model='"reward:15"' /> @doctor.YearsOfExperience @(doctor.YearsOfExperience == 1 ? "year" : "years") of experience</span>
+                        <span><partial name="_VtIcon" model='"reward:15"' /> @(doctor.YearsOfExperience == 1 ? L["1 year of experience"] : L["{0} years of experience", doctor.YearsOfExperience])</span>
                     }
                     @if (!string.IsNullOrWhiteSpace(doctor.ClinicPhone))
                     {
@@ -112,10 +112,10 @@
         }
 
         @{ var reviews = ViewBag.Reviews as IReadOnlyList<MediCare.Services.DTOs.ReviewDto> ?? Array.Empty<MediCare.Services.DTOs.ReviewDto>(); }
-        <h2 class="vt-card__title vt-mt-lg">What patients say</h2>
+        <h2 class="vt-card__title vt-mt-lg">@L["What patients say"]</h2>
         @if (reviews.Count == 0)
         {
-            <p class="vt-muted">No reviews yet. Patients can rate a visit after it's completed.</p>
+            <p class="vt-muted">@L["No reviews yet. Patients can rate a visit after it's completed."]</p>
         }
         else
         {
@@ -124,7 +124,7 @@
                 {
                     <li class="vt-review">
                         <div class="vt-review__head">
-                            <span><span class="vt-stars__icon" aria-label="@r.Rating out of 5">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span> <strong>@r.PatientName</strong></span>
+                            <span><span class="vt-stars__icon" aria-label="@L["{0} out of 5", r.Rating]">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span> <strong>@r.PatientName</strong></span>
                             <span class="vt-review__date">@r.CreatedAtUtc.ToString("d MMM yyyy")</span>
                         </div>
                         @if (!string.IsNullOrWhiteSpace(r.Comment))
@@ -136,11 +136,11 @@
             </ul>
         }
 
-        <h2 class="vt-card__title vt-mt-lg">Before you book</h2>
+        <h2 class="vt-card__title vt-mt-lg">@L["Before you book"]</h2>
         <div class="vt-list">
-            <div class="vt-note"><partial name="_VtIcon" model='"clock:18"' /><span>Each appointment is 30 minutes.</span></div>
-            <div class="vt-note"><partial name="_VtIcon" model='"check-circle:18"' /><span>Your request stays <strong>Pending</strong> until the doctor confirms it.</span></div>
-            <div class="vt-note"><partial name="_VtIcon" model='"calendar:18"' /><span>You can cancel a pending or confirmed appointment from <a asp-controller="MyAppointments" asp-action="Index"><strong>My Appointments</strong></a>.</span></div>
+            <div class="vt-note"><partial name="_VtIcon" model='"clock:18"' /><span>@L["Each appointment is 30 minutes."]</span></div>
+            <div class="vt-note"><partial name="_VtIcon" model='"check-circle:18"' /><span>@L["Your request stays"] <strong>@L["Pending"]</strong> @L["until the doctor confirms it."]</span></div>
+            <div class="vt-note"><partial name="_VtIcon" model='"calendar:18"' /><span>@L["You can cancel a pending or confirmed appointment from"] <a asp-controller="MyAppointments" asp-action="Index"><strong>@L["My Appointments"]</strong></a>.</span></div>
         </div>
     </aside>
 </div>
