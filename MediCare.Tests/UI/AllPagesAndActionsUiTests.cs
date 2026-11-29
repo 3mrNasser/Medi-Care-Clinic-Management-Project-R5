@@ -484,4 +484,21 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
             await patient.GetStringAsync($"/Appointments/Book?doctorId={_factory.DoctorId}"));
         Assert.Contains("vt-stars__count", await NewBrowser().GetStringAsync("/Doctors"));
     }
+
+    [Fact]
+    public async Task Doctor_can_sign_up_without_a_photo()
+    {
+        const string email = "no.photo@medicare.test";
+        var browser = NewBrowser();
+        var token = await TokenFromAsync(browser, "/Account/Signup?role=Doctor");
+        var signup = await PostMultipartAsync(browser, "/Account/Signup", token, null,
+            ("Role", "Doctor"), ("FullName", "Dr. No Photo"), ("Email", email),
+            ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"),
+            ("Specialty", "Dermatology"), ("ClinicAddress", "3 Smoke St"), ("ConsultationFee", "200"));
+        Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
+
+        var profile = WithDb(db => db.DoctorProfiles.AsNoTracking().Single(d => d.User.Email == email));
+        Assert.Null(profile.PhotoUpdatedAtUtc);
+        Assert.False(WithDb(db => db.DoctorPhotos.Any(p => p.DoctorProfileId == profile.Id)));
+    }
 }
