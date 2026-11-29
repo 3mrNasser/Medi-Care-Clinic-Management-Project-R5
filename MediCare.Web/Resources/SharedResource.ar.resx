@@ -2030,4 +2030,40 @@
   <data name="Enter a name (up to 100 characters)." xml:space="preserve">
     <value>اكتب الاسم (حتى 100 حرف).</value>
   </data>
+  <data name="Mobile number" xml:space="preserve">
+    <value>رقم الموبايل</value>
+  </data>
+  <data name="Mobile number is required." xml:space="preserve">
+    <value>رقم الموبايل مطلوب.</value>
+  </data>
+  <data name="Enter a valid mobile number, e.g. 01001234567." xml:space="preserve">
+    <value>أدخل رقم موبايل صحيح، مثل 01001234567.</value>
+  </data>
+  <data name="Add your mobile number." xml:space="preserve">
+    <value>أضف رقم موبايلك.</value>
+  </data>
+  <data name="The clinic needs it to reach you about your appointments." xml:space="preserve">
+    <value>العيادة تحتاجه للتواصل معك بخصوص مواعيدك.</value>
+  </data>
+  <data name="Go to my profile" xml:space="preserve">
+    <value>اذهب إلى ملفي</value>
+  </data>
+  <data name="Name, email, specialty or clinic" xml:space="preserve">
+    <value>الاسم أو البريد أو التخصص أو العيادة</value>
+  </data>
+  <data name="No doctors found" xml:space="preserve">
+    <value>لا يوجد أطباء</value>
+  </data>
+  <data name="No doctor matches “{0}”." xml:space="preserve">
+    <value>لا يوجد طبيب يطابق “{0}”.</value>
+  </data>
+  <data name="Specialization deleted." xml:space="preserve">
+    <value>تم حذف التخصص.</value>
+  </data>
+  <data name="Doctors use this specialization, so it can't be deleted. Hide it instead." xml:space="preserve">
+    <value>هناك أطباء يستخدمون هذا التخصص، لذلك لا يمكن حذفه. يمكنك إخفاؤه بدلاً من ذلك.</value>
+  </data>
+  <data name="Delete “{0}”? This can't be undone." xml:space="preserve">
+    <value>حذف “{0}”؟ لا يمكن التراجع عن ذلك.</value>
+  </data>
 </root>

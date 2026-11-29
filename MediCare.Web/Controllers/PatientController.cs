@@ -15,10 +15,12 @@ public class PatientController : Controller
     private readonly IDoctorService _doctorService;
     private readonly ICurrentUser _currentUser;
     private readonly INotificationService _notificationService;
+    private readonly IPatientProfileService _profiles;
 
     public PatientController(IAppointmentService appointmentService, IDoctorService doctorService, ICurrentUser currentUser,
-        INotificationService notificationService)
+        INotificationService notificationService, IPatientProfileService profiles)
     {
+        _profiles = profiles;
         _appointmentService = appointmentService;
         _doctorService = doctorService;
         _currentUser = currentUser;
@@ -43,6 +45,8 @@ public class PatientController : Controller
         ViewBag.NextAppointment = next;
         ViewBag.NextDoctor = next is null ? null : await _doctorService.GetByIdAsync(next.DoctorId);
         ViewBag.UnreadCount = await _notificationService.GetUnreadCountAsync(_currentUser.UserId!);
+        // Older and Google sign-ups may have no mobile number yet: remind them to add it.
+        ViewBag.MissingPhone = string.IsNullOrWhiteSpace((await _profiles.GetAsync(_currentUser.UserId!))?.PhoneNumber);
         return View();
     }
 

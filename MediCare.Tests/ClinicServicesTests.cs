@@ -200,6 +200,17 @@ public sealed class ClinicServicesTests : IDisposable
     }
 
     [Fact]
+    public async Task Only_unused_specializations_can_be_deleted()
+    {
+        Assert.True((await _specializations.AddAsync("Test", null)).Success);
+        var all = await _specializations.GetAllAsync(true);
+
+        Assert.False((await _specializations.DeleteAsync(all.Single(s => s.Name == "Cardiology").Id)).Success); // a doctor uses it
+        Assert.True((await _specializations.DeleteAsync(all.Single(s => s.Name == "Test").Id)).Success);
+        Assert.DoesNotContain("Test", await _specializations.GetActiveNamesAsync());
+    }
+
+    [Fact]
     public async Task Hidden_specialization_is_not_offered()
     {
         var derm = (await _specializations.GetAllAsync(true)).Single(s => s.Name == "Dermatology");
@@ -215,6 +226,8 @@ public sealed class ClinicServicesTests : IDisposable
     {
         var bad = await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", PhoneNumber = "call me" });
         Assert.False(bad.Success);
+        var noPhone = await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali" });
+        Assert.False(noPhone.Success);
 
         var ok = await _profiles.SaveAsync(PatientId, new PatientProfileDto
         {
@@ -241,7 +254,7 @@ public sealed class ClinicServicesTests : IDisposable
     [Fact]
     public async Task Email_is_skipped_when_the_patient_turned_it_off()
     {
-        await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", EmailNotificationsEnabled = false, SmsNotificationsEnabled = true });
+        await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", PhoneNumber = "+201001234567", EmailNotificationsEnabled = false, SmsNotificationsEnabled = true });
         await _appointments.BookAsync(PatientId, _doctorId, _day, new TimeOnly(9, 0), null);
         var id = _db.Appointments.AsNoTracking().Single().Id;
 

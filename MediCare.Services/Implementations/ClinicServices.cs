@@ -71,6 +71,21 @@ public class SpecializationService : ISpecializationService
         return ServiceResult.Ok();
     }
 
+    public async Task<ServiceResult> DeleteAsync(int id)
+    {
+        var item = await _unitOfWork.Specializations.GetByIdAsync(id);
+        if (item is null) return ServiceResult.Fail("Specialization not found.");
+
+        var name = item.Name.Trim();
+        var used = (await _unitOfWork.Doctors.GetAllAsync())
+            .Any(d => string.Equals(d.Specialty.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        if (used) return ServiceResult.Fail("Doctors use this specialization, so it can't be deleted. Hide it instead.");
+
+        _unitOfWork.Specializations.Remove(item);
+        await _unitOfWork.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
+
     private async Task<ServiceResult> ValidateAsync(int? id, string name, string? description)
     {
         name = (name ?? "").Trim();
@@ -128,9 +143,10 @@ public class PatientProfileService : IPatientProfileService
         var name = (input.FullName ?? "").Trim();
         if (name.Length is 0 or > 100) return ServiceResult.Fail("Full name is required (up to 100 characters).");
         var phone = Clean(input.PhoneNumber);
-        if (phone is not null && !IsPhone(phone)) return ServiceResult.Fail("Enter the phone number with the country code, e.g. +201001234567.");
+        if (phone is null) return ServiceResult.Fail("Mobile number is required.");
+        if (!PhoneRules.IsValid(phone)) return ServiceResult.Fail("Enter the phone number with the country code, e.g. +201001234567.");
         var emergencyPhone = Clean(input.EmergencyContactPhone);
-        if (emergencyPhone is not null && !IsPhone(emergencyPhone)) return ServiceResult.Fail("Enter a valid emergency contact phone number.");
+        if (emergencyPhone is not null && !PhoneRules.IsValid(emergencyPhone)) return ServiceResult.Fail("Enter a valid emergency contact phone number.");
         if (input.DateOfBirth is { } dob && (dob > ClinicClock.Today || dob.Year < 1900))
             return ServiceResult.Fail("Enter a valid date of birth.");
         var gender = Clean(input.Gender);
@@ -178,7 +194,6 @@ public class PatientProfileService : IPatientProfileService
             .ToList();
     }
 
-    private static bool IsPhone(string s) => System.Text.RegularExpressions.Regex.IsMatch(s, @"^\+?[0-9 ]{8,20}$");
     private static bool Too(string? s, int max) => s is not null && s.Trim().Length > max;
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

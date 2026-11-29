@@ -24,6 +24,9 @@ public class SignupViewModel
     [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 
+    // Required for patients (checked in AuthService, so the doctor form doesn't need it).
+    public string? PhoneNumber { get; set; }
+
     // Doctor sign-up only (checked in AuthService, so a patient form doesn't need them).
     public string? Specialty { get; set; }
     public string? ClinicAddress { get; set; }

@@ -1,6 +1,6 @@
 @model IReadOnlyList<MediCare.Services.DTOs.SpecializationDto>
 @* Admin: specializations — GET /Admin/Specializations, POST Admin/AddSpecialization (name, description),
-   POST Admin/UpdateSpecialization (id, name, description, isActive). Hidden ones disappear from the doctor and search lists. *@
+   POST Admin/UpdateSpecialization (id, name, description, isActive), Admin/DeleteSpecialization (id, only when no doctor uses it). Hidden ones disappear from the doctor and search lists. *@
 @{
     Layout = "_DashboardLayout";
     ViewData["Title"] = "Specializations";
@@ -62,6 +62,14 @@
                                 <input type="hidden" name="isActive" value="false" />
                                 <button type="submit" class="vt-btn vt-btn--outline vt-btn--xs">@L["Save"]</button>
                             </form>
+                            @if (s.DoctorCount == 0)
+                            {
+                                <form method="post" asp-action="DeleteSpecialization" class="vt-inline-form"
+                                      data-vt-confirm="@L["Delete “{0}”? This can't be undone.", s.Name]">
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button type="submit" class="vt-btn vt-btn--danger vt-btn--xs">@L["Delete"]</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

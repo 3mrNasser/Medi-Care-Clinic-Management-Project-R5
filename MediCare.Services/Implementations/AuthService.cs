@@ -23,7 +23,7 @@ public class AuthService : IAuthService
     }
 
     public async Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password,
-        DoctorProfileInput? doctor = null, byte[]? photo = null)
+        DoctorProfileInput? doctor = null, byte[]? photo = null, string? phoneNumber = null)
     {
         // 1. The role comes from the browser, so check it against a whitelist.
         var roleName = AllowedRoles.FirstOrDefault(r =>
@@ -33,6 +33,13 @@ public class AuthService : IAuthService
 
         email = email.Trim();
         fullName = fullName.Trim();
+
+        // 1a. Patients need a mobile number (the clinic calls / texts them about visits).
+        var phone = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
+        if (roleName == "Patient" && phone is null)
+            return AuthResult.Fail("PhoneNumber", "Mobile number is required.");
+        if (phone is not null && !PhoneRules.IsValid(phone))
+            return AuthResult.Fail("PhoneNumber", "Enter a valid mobile number, e.g. 01001234567.");
 
         // 1b. A doctor gives the profile details up front, so the admin can review and approve right away.
         string? photoType = null;
@@ -61,7 +68,7 @@ public class AuthService : IAuthService
             return AuthResult.Fail("Email", "An account with this email already exists.");
 
         // 3. Create the user (UserName = Email).
-        var user = new ApplicationUser { UserName = email, Email = email, FullName = fullName };
+        var user = new ApplicationUser { UserName = email, Email = email, FullName = fullName, PhoneNumber = phone };
         var createResult = await _userManager.CreateAsync(user, password);
         if (!createResult.Succeeded)
             return FromIdentity(createResult);
