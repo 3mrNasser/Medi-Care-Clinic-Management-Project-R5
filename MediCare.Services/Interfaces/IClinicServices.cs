@@ -91,6 +91,13 @@ public interface IAdminService
     /// <summary>Locks a patient's account (they can't sign in) or unlocks it.</summary>
     Task<ServiceResult> SetPatientLockedAsync(string patientId, bool locked);
 
+    /// <summary>
+    /// Blocks a doctor (can't sign in, hidden from patients and can't be booked) or unblocks them.
+    /// Blocking cancels the doctor's upcoming appointments and notifies those patients.
+    /// Unblocking puts them back as approved when the profile is complete.
+    /// </summary>
+    Task<ServiceResult> SetDoctorBlockedAsync(int doctorId, bool blocked);
+
     /// <summary>All appointments, filtered by status, date range and patient / doctor name. Fee uses the visit type's price.</summary>
     Task<IReadOnlyList<AdminAppointmentDto>> GetAppointmentsAsync(AppointmentStatus? status, DateOnly? from, DateOnly? to, string? search);
 

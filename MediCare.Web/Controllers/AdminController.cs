@@ -81,7 +81,14 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Unapprove(int doctorId) => await SetApproval(doctorId, false, "Approval removed. The doctor is hidden from patients.");
+    public async Task<IActionResult> SetDoctorBlocked(int doctorId, bool blocked)
+    {
+        var result = await _adminService.SetDoctorBlockedAsync(doctorId, blocked);
+        Flash(result.Success,
+            blocked ? "Doctor blocked. They can't sign in, are hidden from patients, and their upcoming appointments were cancelled." : "Doctor unblocked.",
+            result.Error);
+        return RedirectToAction(nameof(Doctors));
+    }
 
     private async Task<IActionResult> SetApproval(int doctorId, bool approved, string message)
     {

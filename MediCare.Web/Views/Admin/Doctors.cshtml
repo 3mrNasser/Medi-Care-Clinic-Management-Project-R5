@@ -1,12 +1,14 @@
 @model IEnumerable<MediCare.Services.DTOs.DoctorDto>
-@* Admin: doctors — GET /Admin/Doctors, POST Admin/Approve | Admin/Unapprove (doctorId). Vitala style. *@
+@* Admin: doctors — GET /Admin/Doctors, POST Admin/Approve (doctorId) | Admin/SetDoctorBlocked (doctorId, blocked). Vitala style. *@
 @{
     Layout = "_DashboardLayout";
     ViewData["Title"] = "Doctors";
     ViewData["ActiveNav"] = "AdminDoctors";
     ViewData["SidebarRole"] = "Admin";
     var list = Model.ToList();
-    var pending = list.Count(d => !d.IsApproved);
+    var blockedCount = list.Count(d => d.IsBlocked);
+    var approvedCount = list.Count(d => d.IsApproved && !d.IsBlocked);
+    var pending = list.Count - blockedCount - approvedCount;
 }
 
 <header class="vt-page-head">
@@ -24,7 +26,8 @@
 <div class="vt-stats">
     <div class="vt-stat-tile"><span class="vt-stat-tile__num">@list.Count</span><span class="vt-stat-tile__label">@L["Doctors"]</span></div>
     <div class="vt-stat-tile"><span class="vt-stat-tile__num">@pending</span><span class="vt-stat-tile__label">@L["Waiting for approval"]</span></div>
-    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@(list.Count - pending)</span><span class="vt-stat-tile__label">@L["Approved"]</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@approvedCount</span><span class="vt-stat-tile__label">@L["Approved"]</span></div>
+    <div class="vt-stat-tile"><span class="vt-stat-tile__num">@blockedCount</span><span class="vt-stat-tile__label">@L["Blocked"]</span></div>
 </div>
 
 @if (!list.Any())
@@ -66,7 +69,11 @@ else
                             <td>@L["{0} EGP", d.ConsultationFee.ToString("0")]</td>
                             <td><partial name="_VtStars" model="d" /></td>
                             <td>
-                                @if (d.IsApproved)
+                                @if (d.IsBlocked)
+                                {
+                                    <span class="vt-badge vt-badge--rejected">@L["Blocked"]</span>
+                                }
+                                else if (d.IsApproved)
                                 {
                                     <span class="vt-badge vt-badge--confirmed">@L["Approved"]</span>
                                 }
@@ -80,15 +87,7 @@ else
                                 }
                             </td>
                             <td>
-                                @if (d.IsApproved)
-                                {
-                                    <form method="post" asp-controller="Admin" asp-action="Unapprove" class="vt-inline-form"
-                                          data-vt-confirm="@L["Hide {0} from patients?", d.FullName]">
-                                        <input type="hidden" name="doctorId" value="@d.Id" />
-                                        <button type="submit" class="vt-btn vt-btn--outline vt-btn--xs">@L["Remove approval"]</button>
-                                    </form>
-                                }
-                                else
+                                @if (!d.IsApproved && !d.IsBlocked)
                                 {
                                     <form method="post" asp-controller="Admin" asp-action="Approve" class="vt-inline-form">
                                         <input type="hidden" name="doctorId" value="@d.Id" />
@@ -96,6 +95,12 @@ else
                                                 title="@(complete ? null : L["The doctor must add a specialty and clinic address first"])">@L["Approve"]</button>
                                     </form>
                                 }
+                                <form method="post" asp-controller="Admin" asp-action="SetDoctorBlocked" class="vt-inline-form"
+                                      data-vt-confirm="@(d.IsBlocked ? L["Unblock {0}?", d.FullName] : L["Block {0}? They won't be able to sign in, patients won't see them, and their upcoming appointments will be cancelled.", d.FullName])">
+                                    <input type="hidden" name="doctorId" value="@d.Id" />
+                                    <input type="hidden" name="blocked" value="@(d.IsBlocked ? "false" : "true")" />
+                                    <button type="submit" class="vt-btn @(d.IsBlocked ? "vt-btn--outline" : "vt-btn--danger") vt-btn--xs">@(d.IsBlocked ? L["Unblock"] : L["Block"])</button>
+                                </form>
                             </td>
                         </tr>
                     }

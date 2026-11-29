@@ -155,6 +155,15 @@
   <data name="Account" xml:space="preserve">
     <value>الحساب</value>
   </data>
+  <data name="Doctor blocked. They can't sign in, are hidden from patients, and their upcoming appointments were cancelled." xml:space="preserve">
+    <value>تم حظر الطبيب. لن يتمكن من تسجيل الدخول ولن يظهر للمرضى، وتم إلغاء مواعيده القادمة.</value>
+  </data>
+  <data name="Doctor unblocked." xml:space="preserve">
+    <value>تم إلغاء حظر الطبيب.</value>
+  </data>
+  <data name="Block {0}? They won't be able to sign in, patients won't see them, and their upcoming appointments will be cancelled." xml:space="preserve">
+    <value>حظر {0}؟ لن يتمكن من تسجيل الدخول ولن يظهر للمرضى، وسيتم إلغاء مواعيده القادمة.</value>
+  </data>
   <data name="Account blocked. The patient can't sign in." xml:space="preserve">
     <value>تم حظر الحساب. لن يتمكن المريض من تسجيل الدخول.</value>
   </data>
