@@ -39,12 +39,12 @@
             </div>
             <div class="vt-field">
                 <label class="vt-label vt-label--sm" for="DateOfBirth">@L["Date of birth"]</label>
-                <input class="vt-input vt-input--sm" id="DateOfBirth" name="DateOfBirth" type="date" value="@Model.DateOfBirth?.ToString("yyyy-MM-dd")" max="@ClinicClock.Today.ToString("yyyy-MM-dd")" />
+                <input class="vt-input vt-input--sm" id="DateOfBirth" name="DateOfBirth" type="date" value="@Model.DateOfBirth?.ToString("yyyy-MM-dd")" max="@ClinicClock.Today.ToString("yyyy-MM-dd")" min="1900-01-01" required />
             </div>
             <div class="vt-field">
                 <label class="vt-label vt-label--sm" for="Gender">@L["Gender"]</label>
-                <select class="vt-input vt-input--sm" id="Gender" name="Gender">
-                    <option value="">@L["Not set"]</option>
+                <select class="vt-input vt-input--sm" id="Gender" name="Gender" required>
+                    <option value="">@L["Choose"]</option>
                     @foreach (var g in genders) { <option value="@g" selected="@(g == Model.Gender)">@L[g]</option> }
                 </select>
             </div>

@@ -101,7 +101,6 @@ public class SpecializationService : ISpecializationService
 /// <summary>Implements <see cref="IPatientProfileService"/>; see the interface for what each member does.</summary>
 public class PatientProfileService : IPatientProfileService
 {
-    private static readonly string[] Genders = { "Male", "Female" };
     private static readonly string[] BloodTypes = { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" };
 
     private readonly IUnitOfWork _unitOfWork;
@@ -147,10 +146,11 @@ public class PatientProfileService : IPatientProfileService
         if (!PhoneRules.IsValid(phone)) return ServiceResult.Fail("Enter the phone number with the country code, e.g. +201001234567.");
         var emergencyPhone = Clean(input.EmergencyContactPhone);
         if (emergencyPhone is not null && !PhoneRules.IsValid(emergencyPhone)) return ServiceResult.Fail("Enter a valid emergency contact phone number.");
-        if (input.DateOfBirth is { } dob && (dob > ClinicClock.Today || dob.Year < 1900))
-            return ServiceResult.Fail("Enter a valid date of birth.");
+        if (input.DateOfBirth is not { } dob) return ServiceResult.Fail("Date of birth is required.");
+        if (!PatientRules.IsValidDateOfBirth(dob)) return ServiceResult.Fail("Enter a valid date of birth.");
         var gender = Clean(input.Gender);
-        if (gender is not null && !Genders.Contains(gender)) return ServiceResult.Fail("Choose a gender from the list.");
+        if (gender is null) return ServiceResult.Fail("Gender is required.");
+        if (!PatientRules.IsValidGender(gender)) return ServiceResult.Fail("Choose a gender from the list.");
         var blood = Clean(input.BloodType);
         if (blood is not null && !BloodTypes.Contains(blood)) return ServiceResult.Fail("Choose a blood type from the list.");
         if (Too(input.Address, 250) || Too(input.Allergies, 500) || Too(input.ChronicConditions, 500) || Too(input.CurrentMedications, 500)

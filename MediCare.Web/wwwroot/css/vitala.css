@@ -688,7 +688,7 @@ textarea.vt-input { height: auto; min-height: 92px; padding: 12px 14px; resize: 
 /* Medical records (patient) */
 .vt-record { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
 .vt-record dt { font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--vt-text-muted); padding-top: 2px; }
-.vt-record dd { margin: 0; color: var(--vt-text); }
+.vt-record dd { margin: 0; min-width: 0; color: var(--vt-text); overflow-wrap: anywhere; }
 .vt-record__notes { white-space: pre-line; line-height: 1.55; }
 .vt-record__meta { margin: 14px 0 0; font-size: 12px; }
 @media (max-width: 560px) { .vt-record { grid-template-columns: 1fr; gap: 4px; } .vt-record dd { margin-bottom: 8px; } }

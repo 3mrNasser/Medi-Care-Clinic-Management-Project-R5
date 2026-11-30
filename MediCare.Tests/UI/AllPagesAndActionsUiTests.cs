@@ -266,7 +266,7 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         var patient = await LoggedInAsync(NewBrowser(), PatientEmail);
         var token = await TokenFromAsync(patient, "/PatientProfile");
         AssertSaved(await PostFormAsync(patient, "/PatientProfile/Save", token,
-            ("FullName", "Test Patient"), ("PhoneNumber", "+201000000000"), ("BloodType", "O+"),
+            ("FullName", "Test Patient"), ("PhoneNumber", "+201000000000"), ("Gender", "Male"), ("DateOfBirth", "1990-01-15"), ("BloodType", "O+"),
             ("Allergies", "Penicillin")), "Patient profile");
         Assert.True(WithDb(db => db.PatientProfiles.Any(p => p.Allergies == "Penicillin")));
 
@@ -383,11 +383,21 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         Assert.Equal(HttpStatusCode.OK, noPhone.StatusCode);
         Assert.False(WithDb(db => db.Users.Any(u => u.Email == "no.phone@medicare.test")));
 
+        // No gender / date of birth: also rejected.
+        var noGender = await PostFormAsync(browser, "/Account/Signup", token,
+            ("FullName", "Smoke No Gender"), ("Email", "no.gender@medicare.test"), ("PhoneNumber", "01001234567"),
+            ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"), ("Role", "Patient"));
+        Assert.Equal(HttpStatusCode.OK, noGender.StatusCode);
+        Assert.False(WithDb(db => db.Users.Any(u => u.Email == "no.gender@medicare.test")));
+
         var signup = await PostFormAsync(browser, "/Account/Signup", token,
             ("FullName", "Smoke New Patient"), ("Email", "new.patient@medicare.test"), ("PhoneNumber", "01001234567"),
+            ("Gender", "Female"), ("DateOfBirth", "1998-03-10"),
             ("Password", "Smoke12345"), ("ConfirmPassword", "Smoke12345"), ("Role", "Patient"));
         Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
-        Assert.Equal("01001234567", WithDb(db => db.Users.Single(u => u.Email == "new.patient@medicare.test").PhoneNumber));
+        var newUser = WithDb(db => db.Users.Single(u => u.Email == "new.patient@medicare.test"));
+        Assert.Equal("01001234567", newUser.PhoneNumber);
+        Assert.True(WithDb(db => db.PatientProfiles.Any(p => p.UserId == newUser.Id && p.Gender == "Female" && p.DateOfBirth == new DateOnly(1998, 3, 10))));
     }
 
     // ---------- doctor sign-up with full profile + photo, ratings ----------

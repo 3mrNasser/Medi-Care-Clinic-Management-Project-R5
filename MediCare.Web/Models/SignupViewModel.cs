@@ -26,6 +26,8 @@ public class SignupViewModel
 
     // Required for patients (checked in AuthService, so the doctor form doesn't need it).
     public string? PhoneNumber { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public string? Gender { get; set; }
 
     // Doctor sign-up only (checked in AuthService, so a patient form doesn't need them).
     public string? Specialty { get; set; }
