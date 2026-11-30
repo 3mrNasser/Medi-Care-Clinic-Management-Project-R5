@@ -45,8 +45,9 @@ public class PatientController : Controller
         ViewBag.NextAppointment = next;
         ViewBag.NextDoctor = next is null ? null : await _doctorService.GetByIdAsync(next.DoctorId);
         ViewBag.UnreadCount = await _notificationService.GetUnreadCountAsync(_currentUser.UserId!);
-        // Older and Google sign-ups may have no mobile number yet: remind them to add it.
-        ViewBag.MissingPhone = string.IsNullOrWhiteSpace((await _profiles.GetAsync(_currentUser.UserId!))?.PhoneNumber);
+        // Older and Google sign-ups may lack a mobile number, gender or date of birth: remind them to add them.
+        var me = await _profiles.GetAsync(_currentUser.UserId!);
+        ViewBag.MissingDetails = me is null || string.IsNullOrWhiteSpace(me.PhoneNumber) || string.IsNullOrWhiteSpace(me.Gender) || me.DateOfBirth is null;
         return View();
     }
 

@@ -131,7 +131,8 @@ public class AccountController : Controller
                 }
             }
 
-            var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password, doctor, photo, isDoctor ? null : model.PhoneNumber);
+            var result = await _authService.SignupAsync(model.Role, model.FullName, model.Email, model.Password, doctor, photo, isDoctor ? null : model.PhoneNumber,
+                isDoctor ? null : model.DateOfBirth, isDoctor ? null : model.Gender);
             if (result.Succeeded)
             {
                 await _activity.LogAsync(null, model.FullName, isDoctor ? "Doctor" : "Patient", ActivityAction.SignedUp, model.Email.Trim());

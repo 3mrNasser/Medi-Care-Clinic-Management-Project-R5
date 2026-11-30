@@ -249,6 +249,10 @@ public sealed class ClinicServicesTests : IDisposable
         Assert.False(bad.Success);
         var noPhone = await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali" });
         Assert.False(noPhone.Success);
+        var noGender = await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", PhoneNumber = "+201001234567", DateOfBirth = new DateOnly(1995, 5, 20) });
+        Assert.False(noGender.Success);
+        var noBirthday = await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", PhoneNumber = "+201001234567", Gender = "Female" });
+        Assert.False(noBirthday.Success);
 
         var ok = await _profiles.SaveAsync(PatientId, new PatientProfileDto
         {
@@ -275,7 +279,7 @@ public sealed class ClinicServicesTests : IDisposable
     [Fact]
     public async Task Email_is_skipped_when_the_patient_turned_it_off()
     {
-        await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", PhoneNumber = "+201001234567", EmailNotificationsEnabled = false, SmsNotificationsEnabled = true });
+        await _profiles.SaveAsync(PatientId, new PatientProfileDto { FullName = "Mona Ali", PhoneNumber = "+201001234567", Gender = "Female", DateOfBirth = new DateOnly(1995, 5, 20), EmailNotificationsEnabled = false, SmsNotificationsEnabled = true });
         await _appointments.BookAsync(PatientId, _doctorId, _day, new TimeOnly(9, 0), null);
         var id = _db.Appointments.AsNoTracking().Single().Id;
 

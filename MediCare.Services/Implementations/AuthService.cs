@@ -23,7 +23,8 @@ public class AuthService : IAuthService
     }
 
     public async Task<AuthResult> SignupAsync(string? role, string fullName, string email, string password,
-        DoctorProfileInput? doctor = null, byte[]? photo = null, string? phoneNumber = null)
+        DoctorProfileInput? doctor = null, byte[]? photo = null, string? phoneNumber = null,
+        DateOnly? dateOfBirth = null, string? gender = null)
     {
         // 1. The role comes from the browser, so check it against a whitelist.
         var roleName = AllowedRoles.FirstOrDefault(r =>
@@ -40,6 +41,20 @@ public class AuthService : IAuthService
             return AuthResult.Fail("PhoneNumber", "Mobile number is required.");
         if (phone is not null && !PhoneRules.IsValid(phone))
             return AuthResult.Fail("PhoneNumber", "Enter a valid mobile number, e.g. 01001234567.");
+
+        // 1a'. Patients also give their gender and date of birth (the doctor sees age and gender).
+        gender = string.IsNullOrWhiteSpace(gender) ? null : gender.Trim();
+        if (roleName == "Patient")
+        {
+            if (gender is null)
+                return AuthResult.Fail("Gender", "Gender is required.");
+            if (!PatientRules.IsValidGender(gender))
+                return AuthResult.Fail("Gender", "Choose a gender from the list.");
+            if (dateOfBirth is not { } dob)
+                return AuthResult.Fail("DateOfBirth", "Date of birth is required.");
+            if (!PatientRules.IsValidDateOfBirth(dob))
+                return AuthResult.Fail("DateOfBirth", "Enter a valid date of birth.");
+        }
 
         // 1b. A doctor gives the profile details up front, so the admin can review and approve right away.
         string? photoType = null;
@@ -102,6 +117,23 @@ public class AuthService : IAuthService
             catch (Exception)
             {
                 _unitOfWork.Doctors.Remove(profile); // stop EF from retrying the failed insert
+                await _userManager.DeleteAsync(user);
+                return AuthResult.Fail("", "Could not create the account. Please try again.");
+            }
+        }
+
+        // 6. A patient gets a profile holding the gender and date of birth.
+        if (roleName == "Patient")
+        {
+            var profile = new PatientProfile { UserId = user.Id, Gender = gender, DateOfBirth = dateOfBirth, UpdatedAtUtc = DateTime.UtcNow };
+            try
+            {
+                await _unitOfWork.PatientProfiles.AddAsync(profile);
+                await _unitOfWork.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                _unitOfWork.PatientProfiles.Remove(profile);
                 await _userManager.DeleteAsync(user);
                 return AuthResult.Fail("", "Could not create the account. Please try again.");
             }

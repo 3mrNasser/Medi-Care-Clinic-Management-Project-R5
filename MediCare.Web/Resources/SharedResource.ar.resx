@@ -2153,4 +2153,16 @@
   <data name="Deleted a specialization" xml:space="preserve">
     <value>حذف تخصصًا</value>
   </data>
+  <data name="Choose" xml:space="preserve">
+    <value>اختر</value>
+  </data>
+  <data name="Gender is required." xml:space="preserve">
+    <value>النوع مطلوب.</value>
+  </data>
+  <data name="Date of birth is required." xml:space="preserve">
+    <value>تاريخ الميلاد مطلوب.</value>
+  </data>
+  <data name="Add your mobile number, gender and date of birth so the clinic can reach you and your doctor knows your age." xml:space="preserve">
+    <value>أضف رقم موبايلك ونوعك وتاريخ ميلادك حتى تتمكن العيادة من التواصل معك ويعرف طبيبك سنك.</value>
+  </data>
 </root>

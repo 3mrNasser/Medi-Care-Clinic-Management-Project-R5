@@ -1,6 +1,6 @@
 @* 04 — Sign up (step 2, after Select Role)
    Reached as /Account/Signup?role=Patient|Doctor (defaults to Patient). Pharmacist/Admin cannot sign up here.
-   Fields posted: Role (hidden), FullName, Email, PhoneNumber (patients), Password, ConfirmPassword;
+   Fields posted: Role (hidden), FullName, Email, PhoneNumber + Gender + DateOfBirth (patients), Password, ConfirmPassword;
    doctors also: Specialty, ClinicAddress, ConsultationFee, ClinicPhone, YearsOfExperience, Bio, Photo (file)
    Security: the backend must not trust Role=Admin from this form (see docs/VITALA-FRONTEND.md).
    When the POST action returns View(model) after a failed signup, this view keeps the posted
@@ -79,6 +79,28 @@
                    data-val-required="@L["Mobile number is required."]"
                    data-val-regex="@L["Enter a valid mobile number, e.g. 01001234567."]" data-val-regex-pattern="^\+?[0-9 ]{8,20}$" />
             <span class="vt-field-error" data-valmsg-for="PhoneNumber" data-valmsg-replace="true">@ServerError("PhoneNumber")</span>
+        </div>
+
+        <div class="vt-field-row">
+            <div class="vt-field">
+                <label class="vt-label" for="Gender">@L["Gender"]</label>
+                <select class="vt-input" id="Gender" name="Gender" required
+                        data-val="true" data-val-required="@L["Gender is required."]">
+                    <option value="">@L["Choose"]</option>
+                    @foreach (var g in MediCare.Services.Common.PatientRules.Genders)
+                    {
+                        <option value="@g" selected="@(g == Posted("Gender"))">@L[g]</option>
+                    }
+                </select>
+                <span class="vt-field-error" data-valmsg-for="Gender" data-valmsg-replace="true">@ServerError("Gender")</span>
+            </div>
+            <div class="vt-field">
+                <label class="vt-label" for="DateOfBirth">@L["Date of birth"]</label>
+                <input class="vt-input" id="DateOfBirth" name="DateOfBirth" type="date" autocomplete="bday" value="@Posted("DateOfBirth")"
+                       min="1900-01-01" max="@MediCare.Services.Common.ClinicClock.Today.ToString("yyyy-MM-dd")" required
+                       data-val="true" data-val-required="@L["Date of birth is required."]" />
+                <span class="vt-field-error" data-valmsg-for="DateOfBirth" data-valmsg-replace="true">@ServerError("DateOfBirth")</span>
+            </div>
         </div>
     }
 

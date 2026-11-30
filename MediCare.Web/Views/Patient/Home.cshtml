@@ -56,11 +56,11 @@
     </div>
 </header>
 
-@if (ViewBag.MissingPhone == true)
+@if (ViewBag.MissingDetails == true)
 {
     <div class="vt-alert vt-alert--warning" role="status">
         <partial name="_VtIcon" model='"alert:20"' />
-        <span><strong>@L["Add your mobile number."]</strong> @L["The clinic needs it to reach you about your appointments."]
+        <span><strong>@L["Complete your profile."]</strong> @L["Add your mobile number, gender and date of birth so the clinic can reach you and your doctor knows your age."]
             <a class="vt-link-strong" asp-controller="PatientProfile" asp-action="Index">@L["Go to my profile"]</a></span>
     </div>
 }
