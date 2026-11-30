@@ -37,6 +37,10 @@ public class AvailabilityService : IAvailabilityService
         if (end <= start)
             return ServiceResult.Fail("End time must be after start time.");
 
+        // Appointments are 30 minutes, so a shorter period would never show a bookable time to patients.
+        if ((end - start).TotalMinutes < BookingRules.AppointmentMinutes)
+            return ServiceResult.Fail("Working hours must be at least 30 minutes long (one appointment).");
+
         var doctor = await _unitOfWork.Doctors.GetByIdAsync(doctorId);
         if (doctor is null)
             return ServiceResult.Fail("Doctor not found.");

@@ -2165,4 +2165,10 @@
   <data name="Add your mobile number, gender and date of birth so the clinic can reach you and your doctor knows your age." xml:space="preserve">
     <value>أضف رقم موبايلك ونوعك وتاريخ ميلادك حتى تتمكن العيادة من التواصل معك ويعرف طبيبك سنك.</value>
   </data>
+  <data name="Working hours must be at least 30 minutes long (one appointment)." xml:space="preserve">
+    <value>لازم تكون الفترة 30 دقيقة على الأقل (مدة موعد واحد).</value>
+  </data>
+  <data name="Each period must be at least 30 minutes, the length of one appointment." xml:space="preserve">
+    <value>كل فترة لازم تكون 30 دقيقة على الأقل، وهي مدة الموعد الواحد.</value>
+  </data>
 </root>
