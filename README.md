@@ -96,7 +96,7 @@ ASP.NET Core Identity with role-based authorization (`[Authorize(Roles = "...")]
 ```bash
 dotnet test MediCare.slnx
 ```
-`MediCare.Tests` (xUnit, **91 tests**):
+`MediCare.Tests` (xUnit, **109 tests**):
 * **Unit tests:** `NotificationFactory` (right type, recipient, channels and text for every event), `AppointmentFactory` (right class and price for every visit type, the follow-up 60-day rule) and `ReminderRules` (due only within the next 24 hours).
 * **UI tests** (`MediCare.Tests/UI`, `Microsoft.AspNetCore.Mvc.Testing`): the real app runs in memory on SQLite and the tests request real pages and post real forms with anti-forgery tokens and login cookies. Critical paths: home page, login redirect for visitors, wrong password, each role lands on its home, a patient can't open admin pages, booking through the form, a POST without the anti-forgery token is refused, the doctor confirms and the patient is notified and emailed, the admin dashboard and PDF report.
 * **Integration tests** (real services, repositories and Unit of Work on an in-memory SQLite database): booking creates a pending appointment and notifies the doctor; the same time can't be booked twice; times outside working hours are refused; booked times disappear from the free times; confirming notifies the patient in-app and by email; another doctor can't confirm; cancelling frees the time and notifies the doctor; a reminder is sent once by every channel; no reminder for pending or far appointments; "mark all as read"; a user can't open someone else's notification.
