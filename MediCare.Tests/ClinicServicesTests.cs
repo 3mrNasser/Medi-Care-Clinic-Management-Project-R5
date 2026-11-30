@@ -69,6 +69,21 @@ public sealed class ClinicServicesTests : IDisposable
         _connection.Dispose();
     }
 
+    // ----- Working hours -----
+
+    [Fact]
+    public async Task Working_hours_must_fit_at_least_one_appointment()
+    {
+        var availability = new AvailabilityService(_uow);
+        var day = _day.AddDays(1).DayOfWeek;
+
+        var tooShort = await availability.AddAsync(_doctorId, day, new TimeOnly(12, 0), new TimeOnly(12, 20));
+        Assert.False(tooShort.Success);
+
+        var ok = await availability.AddAsync(_doctorId, day, new TimeOnly(12, 0), new TimeOnly(12, 30));
+        Assert.True(ok.Success, ok.Error);
+    }
+
     // ----- Days off -----
 
     [Fact]
