@@ -60,7 +60,7 @@ and open an empty-state page (`Patient/Cart`, `Patient/Notifications`).
 | Page | Request | Fields |
 |---|---|---|
 | SelectRole | `GET Account/Signup` | `role` (Patient / Doctor), query string |
-| Signup | `POST Account/Signup` | `Role` (hidden), `FullName`, `Email`, `PhoneNumber` (required for patients), `Password`, `ConfirmPassword` |
+| Signup | `POST Account/Signup` | `Role` (hidden), `FullName`, `Email`, `PhoneNumber`, `Gender` (Male / Female), `DateOfBirth` (all three required for patients), `Password`, `ConfirmPassword` |
 | Login | `POST Account/Login` | `Email`, `Password` |
 | ForgotPassword | `POST Account/ForgotPassword` | `Email` |
 | VerifyOtp | `POST Account/VerifyOtp` (resend: `POST Account/ResendOtp`) | `Code` (4 digits) |
@@ -163,5 +163,5 @@ Without keys, the button shows "Google sign-in isn't set up yet".
 | `PatientProfile` | Patient | Personal + medical info, emergency contact, email/SMS preferences. |
 | `Documents` | Patient | Upload (multipart), View (opens in a new tab), Download, Delete. Shared partials `_DocumentList`, `_DocumentUpload`. |
 | `DoctorPatients/Details?patientId=` | Doctor | Reached from the patient name on the doctor's appointment row. Allergies shown first as a red note. |
-| `Availability` (Days off section) | Doctor | Add / remove days off. |
+| `Availability` (Days off section) | Doctor | Add / remove days off. Working-hour periods must be at least 30 minutes (one appointment). |
 - **Dark mode:** `<html data-theme="dark">`. The `<head>` script in `_VitalaLayout` applies the saved choice (`localStorage['vt-theme']`) or the system setting before paint; the sidebar button `[data-vt-theme-toggle]` switches it and fires `vt-theme-change`.
