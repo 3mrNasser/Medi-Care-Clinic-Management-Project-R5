@@ -139,12 +139,11 @@ GitHub Actions workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 | # | Team Member | Role & Title | Key Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **1** | **Amr Nasser** | **Team Leader, Software Architect & Core Backend Lead** | Project leadership, GitHub repository management, N-Tier architecture setup (`MediCare.Web`, `MediCare.Services`, `MediCare.Data`), EF Core schema design, Generic & Specific Repositories, Unit of Work, and server-side booking conflict detection. |
-| **2** | **Basmala Mohamed** | **Identity, Security & Admin Dashboard Developer** | Multi-role authentication and authorization (`Patient`, `Doctor`, `Admin`) using ASP.NET Core Identity, role-specific registration workflows, and Admin Dashboard management (doctor approvals, user accounts, and specializations). |
-| **3** | **Ali Mohamed** | **Real-Time, Notifications & Cloud DevOps Engineer** | Factory Pattern (`NotificationFactory`) implementation, real-time alerts via SignalR (`AppointmentHub`), automated 24-hour reminders via Twilio (SMS) and SMTP email, Google sign-in, and cloud deployment (MonsterASP.NET live site, Azure-ready) with CI/CD pipelines. |
-| **4** | **Sara Elsaeid** | **Frontend, Interactive Calendar & UI/UX Lead** | UI/UX wireframing, responsive views using Bootstrap 5, WCAG 2.2 AA accessibility compliance, doctor search/filter UI, FullCalendar.js integration, and Doctor Dashboard schedule views. |
-| **5** | **Youssef Elazrk** | **Medical Modules & Analytics Developer** | Patient Profile dashboard, authorized Medical Records and Digital Prescription System (print-friendly format), medical document/X-ray uploads, and Chart.js administrative analytics with PDF/Excel export. |
-
+| **1** | **Amr Nasser** | **Team Leader & Documentation Lead** | Project leadership and task tracking, GitHub repository management, phase 1–4 deliverables and the README. |
+| **2** | **Basmala Mohamed** | **Identity, Security & Admin Developer** | ASP.NET Core Identity, roles and development accounts; sign-up, login, logout and access denied; first admin panel (doctor approval, users list). |
+| **3** | **Ali Mohamed** | **Frontend, Real-Time & DevOps Engineer** | Vitala UI (Figma), notifications (`NotificationFactory` + SignalR) and 24-hour reminders, password recovery and Google sign-in, admin analytics with PDF/Excel, patient profile and documents, visit types, tests, CI/CD and MonsterASP deployment, post-launch features (Arabic/English, ratings, blocking doctors, activity log), phase 5–7 deliverables and presentation. |
+| **4** | **Sara Elsaeid** | **UI/UX Designer** | UI design and the Figma prototype the screens follow, design system (colors, typography), accessibility review (WCAG 2.2 AA). |
+| **5** | **Youssef Elazrk** | **Core Backend & Medical Modules Developer** | N-Tier solution, entities, DbContext and first migration, Generic Repository and Unit of Work; doctor search, working hours, booking and conflict handling, appointment management, medical records, digital prescriptions (print view) and doctor profile. |
 ---
 
 ## Repository Folder Structure
