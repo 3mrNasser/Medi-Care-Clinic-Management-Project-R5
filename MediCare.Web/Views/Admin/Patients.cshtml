@@ -20,10 +20,10 @@
 
 <partial name="_VtAlerts" />
 
-<form method="get" asp-action="Patients" class="vt-toolbar">
+<form method="get" asp-action="Patients" class="vt-toolbar" data-vt-autosubmit>
     <div class="vt-field vt-field--grow">
         <label class="vt-label vt-label--sm" for="q">@L["Search"]</label>
-        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" placeholder="@L["Name or email"]" />
+        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" data-vt-row-filter placeholder="@L["Name or email"]" />
     </div>
     <div class="vt-field" style="flex:0 0 auto">
         <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm"><partial name="_VtIcon" model='"search:18"' /> @L["Search"]</button>

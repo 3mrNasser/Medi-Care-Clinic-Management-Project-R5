@@ -32,10 +32,10 @@
     <div class="vt-stat-tile"><span class="vt-stat-tile__num">@blockedCount</span><span class="vt-stat-tile__label">@L["Blocked"]</span></div>
 </div>
 
-<form method="get" asp-action="Doctors" class="vt-toolbar">
+<form method="get" asp-action="Doctors" class="vt-toolbar" data-vt-autosubmit>
     <div class="vt-field vt-field--grow">
         <label class="vt-label vt-label--sm" for="q">@L["Search"]</label>
-        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" placeholder="@L["Name, email, specialty or clinic"]" />
+        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" data-vt-row-filter placeholder="@L["Name, email, specialty or clinic"]" />
     </div>
     <div class="vt-field" style="flex:0 0 auto">
         <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm"><partial name="_VtIcon" model='"search:18"' /> @L["Search"]</button>
