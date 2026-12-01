@@ -369,6 +369,15 @@ public sealed partial class AllPagesAndActionsUiTests : IClassFixture<MediCareWe
         Assert.Contains("Blocked a doctor", await admin.GetStringAsync("/Admin/Activity?type=DoctorBlocked"));
         Assert.DoesNotContain("vt-badge--completed\">Signed in</span>", await admin.GetStringAsync("/Admin/Activity?type=DoctorBlocked"));
         Assert.Contains("vt-badge--completed\">Signed in</span>", log);
+        // Search narrows the log; the admin filter forms apply on change and filter rows while typing.
+        Assert.Contains("\">Blocked a doctor</span>", await admin.GetStringAsync("/Admin/Activity?q=Ahmed"));
+        Assert.DoesNotContain("\">Blocked a doctor</span>", await admin.GetStringAsync("/Admin/Activity?q=no-such-text-xyz"));
+        foreach (var page in new[] { "Activity", "Appointments", "Doctors", "Patients" })
+        {
+            var html = await admin.GetStringAsync($"/Admin/{page}");
+            Assert.Contains("class=\"vt-toolbar\" data-vt-autosubmit", html);
+            Assert.Contains("data-vt-row-filter", html);
+        }
     }
 
     [Fact]
