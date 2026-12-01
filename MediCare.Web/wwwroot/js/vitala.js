@@ -137,9 +137,17 @@ window.vtT = (s) => (window.vtText && window.vtText[s]) || s;
     start();
   });
 
-  /* ---------- Submit a GET form when one of its fields changes  <form data-vt-autosubmit> ---------- */
-  $$('form[data-vt-autosubmit]').forEach((form) => {
-    form.addEventListener('change', () => form.requestSubmit ? form.requestSubmit() : form.submit());
+  /* ---------- Search box in a filter form  <input data-vt-row-filter>: while typing, hide the table rows
+     on the page that don't contain the text (Enter or the Filter button still searches on the server). ---------- */
+  $$('input[data-vt-row-filter]').forEach((input) => {
+    const rows = $$('.vt-table tbody tr');
+    if (!rows.length) return;
+    const norm = (s) => s.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    const texts = rows.map((r) => norm(r.textContent));
+    input.addEventListener('input', () => {
+      const term = norm(input.value);
+      rows.forEach((r, i) => { r.hidden = term !== '' && !texts[i].includes(term); });
+    });
   });
 
   /* ---------- Confirm before submitting  <form data-vt-confirm="Question?"> ---------- */

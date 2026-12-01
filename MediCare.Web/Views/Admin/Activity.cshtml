@@ -51,7 +51,7 @@
 
 <partial name="_VtAlerts" />
 
-<form method="get" asp-action="Activity" class="vt-toolbar">
+<form method="get" asp-action="Activity" class="vt-toolbar" data-vt-autosubmit>
     <div class="vt-field">
         <label class="vt-label vt-label--sm" for="type">@L["Action"]</label>
         <select class="vt-input vt-input--sm" id="type" name="type">
@@ -72,7 +72,7 @@
     </div>
     <div class="vt-field vt-field--grow">
         <label class="vt-label vt-label--sm" for="q">@L["Search"]</label>
-        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" placeholder="@L["Name, email or details"]" />
+        <input class="vt-input vt-input--sm" id="q" name="q" value="@q" data-vt-row-filter placeholder="@L["Name, email or details"]" />
     </div>
     <div class="vt-field" style="flex:0 0 auto">
         <button type="submit" class="vt-btn vt-btn--primary vt-btn--sm">@L["Filter"]</button>
