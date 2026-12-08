@@ -218,7 +218,7 @@ All project deliverables are available in both **interactive Markdown format (`m
 | **7.1 User Manual** | Step-by-step guide with screenshots for patients, doctors and admins | [7.1 User Manual.md](mdFiles/7.1%20User%20Manual.md) | [07_1_User Manual.pdf](docs/07_1_User%20Manual.pdf) |
 | **7.2 Technical Documentation** | Architecture, database schema (ERD), endpoints, flows, security, configuration, CI/CD | [7.2 Technical Documentation.md](mdFiles/7.2%20Technical%20Documentation.md) | [07_2_Technical Documentation.pdf](docs/07_2_Technical%20Documentation.pdf) |
 | **Final Presentation** | 15 slides with speaker notes | — | [08_Final Presentation.pptx](docs/08_Final%20Presentation.pptx) · [PDF](docs/08_Final%20Presentation.pdf) |
-| **Project Infographic** | One 16:9 roadmap slide (DEPI template) | — | [09_Project Infographic.png](docs/09_Project%20Infographic.png) |
+| **Project Infographic** | One 16:9 roadmap slide (DEPI template, 2560×1440) | Source: [infographic.html](docs/infographic/infographic.html) | [09_Project Infographic.png](docs/09_Project%20Infographic.png) · [PDF](docs/09_Project%20Infographic.pdf) |
 
 Screenshots used in the manual: [`docs/screenshots/`](docs/screenshots/).
 
